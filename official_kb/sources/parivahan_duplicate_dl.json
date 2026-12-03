@@ -1,0 +1,20 @@
+{
+  "metadata": {
+    "source_id": "parivahan_duplicate_dl",
+    "service_name": "Duplicate Driving Licence",
+    "category_id": "driving_vehicles",
+    "department": "Ministry of Road Transport and Highways (MoRTH)",
+    "jurisdiction": "Central (All India)",
+    "source_url": "https://parivahan.gov.in/en/content/duplicate-licence",
+    "portal_url": "https://parivahan.gov.in/",
+    "doc_title": "Duplicate Licence | Parivahansewa",
+    "file_name": "parivahan_duplicate_dl.json",
+    "verification_status": "verified",
+    "last_verified_date": "2026-12-04",
+    "source_updated_at": "Fri, 13 Nov 2026 05:27:36 GMT",
+    "version": 1,
+    "content_hash": "ba6e92b1a96a1ff6c191450e44a394565fe73209134fec20e75a479ad3e62d30",
+    "source_type": "official"
+  },
+  "content": "# Duplicate Licence\n\n## A duplicate driving licence will be issued in the following circumstances\n\n- When the licence is lost or destroyed\n- When the licence is defaced or torn or completely written up\n- When the photograph affixed to the licence requires replacement\n\n## Requirements\n\n- Application in Form 2\n- Original licence written or defaced if available.\n- Attested photocopies of DL if available in case of loss of licence.\n- Fees as prescribed along with user charges\n\nView PDF"
+}

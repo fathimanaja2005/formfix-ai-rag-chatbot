@@ -1,0 +1,409 @@
+{
+  "registry_version": "1.0.0",
+  "last_registry_update": "2026-12-04",
+  "approved_domains": [
+    "india.gov.in",
+    "www.india.gov.in",
+    "services.kerala.gov.in",
+    "edistrict.kerala.gov.in",
+    "myscheme.gov.in",
+    "www.myscheme.gov.in",
+    "passportindia.gov.in",
+    "www.passportindia.gov.in",
+    "parivahan.gov.in",
+    "sarathi.parivahan.gov.in",
+    "vahan.parivahan.gov.in",
+    "digilocker.gov.in",
+    "www.digilocker.gov.in"
+  ],
+  "sources": [
+    {
+      "source_id": "parivahan_learners_license",
+      "service_name": "Learner's Driving Licence (LL)",
+      "category_id": "driving_vehicles",
+      "department": "Ministry of Road Transport and Highways (MoRTH)",
+      "jurisdiction": "Central (All India)",
+      "source_url": "https://parivahan.gov.in/en/content/learners-license",
+      "portal_url": "https://parivahan.gov.in/",
+      "fetch_mode": "html",
+      "allow_automated_fetch": true,
+      "verification_status": "verified",
+      "last_checked_at": "2026-12-04T00:01:53+05:30",
+      "last_verified_at": "2026-12-04T00:01:53+05:30",
+      "source_updated_at": "Fri, 13 Nov 2026 05:27:15 GMT",
+      "content_hash": "5bf925975f8e22aca073cd7a90c86c3a13aa3ef3869f694d77cb8fa9cf92e329",
+      "version": 1,
+      "version_history": [
+        {
+          "version": 1,
+          "verified_at": "2026-12-04T00:01:53+05:30",
+          "content_hash": "5bf925975f8e22aca073cd7a90c86c3a13aa3ef3869f694d77cb8fa9cf92e329",
+          "char_count": 1045
+        }
+      ],
+      "notes": "[2026-12-03] Automated check status: empty_or_js_rendered (Extracted text blocked or too short (33 chars).)"
+    },
+    {
+      "source_id": "parivahan_permanent_license",
+      "service_name": "Permanent Driving Licence (DL)",
+      "category_id": "driving_vehicles",
+      "department": "Ministry of Road Transport and Highways (MoRTH)",
+      "jurisdiction": "Central (All India)",
+      "source_url": "https://parivahan.gov.in/en/content/permanent-license",
+      "portal_url": "https://parivahan.gov.in/",
+      "fetch_mode": "html",
+      "allow_automated_fetch": true,
+      "verification_status": "verified",
+      "last_checked_at": "2026-12-04T00:01:55+05:30",
+      "last_verified_at": "2026-12-04T00:01:55+05:30",
+      "source_updated_at": "Fri, 13 Nov 2026 05:27:37 GMT",
+      "content_hash": "03d49fad72235130e65dc5c217e17743d94245ed2cef51ba8c2f8ebc1f0e942a",
+      "version": 1,
+      "version_history": [
+        {
+          "version": 1,
+          "verified_at": "2026-12-04T00:01:55+05:30",
+          "content_hash": "03d49fad72235130e65dc5c217e17743d94245ed2cef51ba8c2f8ebc1f0e942a",
+          "char_count": 1232
+        }
+      ],
+      "notes": "[2026-12-03] Automated check status: empty_or_js_rendered (Extracted text blocked or too short (33 chars).)"
+    },
+    {
+      "source_id": "parivahan_licensing_fees",
+      "service_name": "Driving Licence Statutory Fees & Charges",
+      "category_id": "driving_vehicles",
+      "department": "Ministry of Road Transport and Highways (MoRTH)",
+      "jurisdiction": "Central (All India)",
+      "source_url": "https://parivahan.gov.in/en/content/licensing-related-fees-charges",
+      "portal_url": "https://parivahan.gov.in/",
+      "fetch_mode": "html",
+      "allow_automated_fetch": true,
+      "verification_status": "verified",
+      "last_checked_at": "2026-12-04T00:01:57+05:30",
+      "last_verified_at": "2026-12-04T00:01:57+05:30",
+      "source_updated_at": "Fri, 13 Nov 2026 05:27:54 GMT",
+      "content_hash": "ea07007c4682350e74bdba5c20c6f97335166f32fa969e0eca75a04d5ce0a76b",
+      "version": 1,
+      "version_history": [
+        {
+          "version": 1,
+          "verified_at": "2026-12-04T00:01:57+05:30",
+          "content_hash": "ea07007c4682350e74bdba5c20c6f97335166f32fa969e0eca75a04d5ce0a76b",
+          "char_count": 1467
+        }
+      ],
+      "notes": "[2026-12-03] Automated check status: empty_or_js_rendered (Extracted text blocked or too short (50 chars).)"
+    },
+    {
+      "source_id": "parivahan_dl_renewal",
+      "service_name": "Driving Licence Renewal",
+      "category_id": "driving_vehicles",
+      "department": "Ministry of Road Transport and Highways (MoRTH)",
+      "jurisdiction": "Central (All India)",
+      "source_url": "https://parivahan.gov.in/en/content/renewal",
+      "portal_url": "https://parivahan.gov.in/",
+      "fetch_mode": "html",
+      "allow_automated_fetch": true,
+      "verification_status": "verified",
+      "last_checked_at": "2026-12-04T00:01:58+05:30",
+      "last_verified_at": "2026-12-04T00:01:58+05:30",
+      "source_updated_at": "Fri, 13 Nov 2026 05:27:43 GMT",
+      "content_hash": "88a74ce0ad3fef56686d35d126d8e3e1d803ce08ef01eb032977102d797284ce",
+      "version": 1,
+      "version_history": [
+        {
+          "version": 1,
+          "verified_at": "2026-12-04T00:01:58+05:30",
+          "content_hash": "88a74ce0ad3fef56686d35d126d8e3e1d803ce08ef01eb032977102d797284ce",
+          "char_count": 963
+        }
+      ],
+      "notes": "[2026-12-03] Automated check status: empty_or_js_rendered (Extracted text blocked or too short (23 chars).)"
+    },
+    {
+      "source_id": "parivahan_duplicate_dl",
+      "service_name": "Duplicate Driving Licence",
+      "category_id": "driving_vehicles",
+      "department": "Ministry of Road Transport and Highways (MoRTH)",
+      "jurisdiction": "Central (All India)",
+      "source_url": "https://parivahan.gov.in/en/content/duplicate-licence",
+      "portal_url": "https://parivahan.gov.in/",
+      "fetch_mode": "html",
+      "allow_automated_fetch": true,
+      "verification_status": "verified",
+      "last_checked_at": "2026-12-04T00:02:00+05:30",
+      "last_verified_at": "2026-12-04T00:02:00+05:30",
+      "source_updated_at": "Fri, 13 Nov 2026 05:27:36 GMT",
+      "content_hash": "ba6e92b1a96a1ff6c191450e44a394565fe73209134fec20e75a479ad3e62d30",
+      "version": 1,
+      "version_history": [
+        {
+          "version": 1,
+          "verified_at": "2026-12-04T00:02:00+05:30",
+          "content_hash": "ba6e92b1a96a1ff6c191450e44a394565fe73209134fec20e75a479ad3e62d30",
+          "char_count": 486
+        }
+      ],
+      "notes": "[2026-12-03] Automated check status: empty_or_js_rendered (Extracted text blocked or too short (33 chars).)"
+    },
+    {
+      "source_id": "parivahan_idp",
+      "service_name": "International Driving Permit (IDP)",
+      "category_id": "driving_vehicles",
+      "department": "Ministry of Road Transport and Highways (MoRTH)",
+      "jurisdiction": "Central (All India)",
+      "source_url": "https://parivahan.gov.in/en/content/international-driving-permit",
+      "portal_url": "https://parivahan.gov.in/",
+      "fetch_mode": "html",
+      "allow_automated_fetch": true,
+      "verification_status": "verified",
+      "last_checked_at": "2026-12-04T00:02:01+05:30",
+      "last_verified_at": "2026-12-04T00:02:01+05:30",
+      "source_updated_at": "Fri, 13 Nov 2026 05:28:13 GMT",
+      "content_hash": "54525cda221c79cfd6eaa6ffda7b6522a562ec635c0e72ca061a2590424a1057",
+      "version": 1,
+      "version_history": [
+        {
+          "version": 1,
+          "verified_at": "2026-12-04T00:02:01+05:30",
+          "content_hash": "54525cda221c79cfd6eaa6ffda7b6522a562ec635c0e72ca061a2590424a1057",
+          "char_count": 593
+        }
+      ],
+      "notes": "[2026-12-03] Automated check status: empty_or_js_rendered (Extracted text blocked or too short (44 chars).)"
+    },
+    {
+      "source_id": "parivahan_faq",
+      "service_name": "Parivahan Vahan (RC) & Sarathi (DL) Official FAQs",
+      "category_id": "driving_vehicles",
+      "department": "Ministry of Road Transport and Highways (MoRTH)",
+      "jurisdiction": "Central (All India)",
+      "source_url": "https://parivahan.gov.in/en/content/faq",
+      "portal_url": "https://parivahan.gov.in/",
+      "fetch_mode": "html",
+      "allow_automated_fetch": true,
+      "verification_status": "verified",
+      "last_checked_at": "2026-12-04T00:02:03+05:30",
+      "last_verified_at": "2026-12-04T00:02:03+05:30",
+      "source_updated_at": "Fri, 13 Nov 2026 05:27:31 GMT",
+      "content_hash": "860fa2c53a2f03d5af82928ef3b48e43918ebd499d20f0de7821c69c1ef444c9",
+      "version": 1,
+      "version_history": [
+        {
+          "version": 1,
+          "verified_at": "2026-12-04T00:02:03+05:30",
+          "content_hash": "860fa2c53a2f03d5af82928ef3b48e43918ebd499d20f0de7821c69c1ef444c9",
+          "char_count": 63583
+        }
+      ],
+      "notes": "[2026-12-03] Automated check status: empty_or_js_rendered (Extracted text blocked or too short (42 chars).)"
+    },
+    {
+      "source_id": "parivahan_rc_permit_fees",
+      "service_name": "Vehicle Registration (RC) & Trade Certificate Fees",
+      "category_id": "driving_vehicles",
+      "department": "Ministry of Road Transport and Highways (MoRTH)",
+      "jurisdiction": "Central (All India)",
+      "source_url": "https://parivahan.gov.in/content/fees-and-user-charges",
+      "portal_url": "https://parivahan.gov.in/",
+      "fetch_mode": "html",
+      "allow_automated_fetch": true,
+      "verification_status": "verified",
+      "last_checked_at": "2026-12-04T00:02:09+05:30",
+      "last_verified_at": "2026-12-04T00:02:09+05:30",
+      "source_updated_at": "Not specified in source HTML",
+      "content_hash": "7608e96d49d7e5bf61c68b410c49e3fa50dadaa02855314277c921abef822196",
+      "version": 1,
+      "version_history": [
+        {
+          "version": 1,
+          "verified_at": "2026-12-04T00:02:09+05:30",
+          "content_hash": "7608e96d49d7e5bf61c68b410c49e3fa50dadaa02855314277c921abef822196",
+          "char_count": 6097
+        }
+      ],
+      "notes": "[2026-12-03] Automated check status: empty_or_js_rendered (Extracted text blocked or too short (35 chars).)"
+    },
+    {
+      "source_id": "kerala_edistrict_faq",
+      "service_name": "Kerala e-District Citizen Portal & Certificates FAQs",
+      "category_id": "certificates_identity",
+      "department": "Kerala State IT Mission (KSITM) & Revenue Department",
+      "jurisdiction": "State: Kerala",
+      "source_url": "https://edistrict.kerala.gov.in/generalService.htm?event=faq",
+      "portal_url": "https://edistrict.kerala.gov.in/",
+      "fetch_mode": "edistrict_session_html",
+      "allow_automated_fetch": true,
+      "verification_status": "verified",
+      "last_checked_at": "2026-12-04T00:04:45+05:30",
+      "last_verified_at": "2026-12-03T23:04:26+05:30",
+      "source_updated_at": "Not specified in source HTML",
+      "content_hash": "3a803c86ccd33a55f8771df4e7f2749e0145c0514726fc1c44334e3e87c4c9c9",
+      "version": 1,
+      "version_history": [
+        {
+          "version": 1,
+          "verified_at": "2026-12-03T23:04:26+05:30",
+          "content_hash": "3a803c86ccd33a55f8771df4e7f2749e0145c0514726fc1c44334e3e87c4c9c9",
+          "char_count": 19313
+        }
+      ],
+      "notes": "[2026-12-03] Verified from official Kerala e-District HTML; later check saw transient HTTP 503."
+    },
+    {
+      "source_id": "kerala_edistrict_features",
+      "service_name": "Kerala e-District Features & DigiLocker Integration (English & Malayalam)",
+      "category_id": "certificates_identity",
+      "department": "Kerala State IT Mission (KSITM)",
+      "jurisdiction": "State: Kerala",
+      "source_url": "https://edistrict.kerala.gov.in/generalService.htm?event=features",
+      "portal_url": "https://edistrict.kerala.gov.in/",
+      "fetch_mode": "edistrict_session_html",
+      "allow_automated_fetch": true,
+      "verification_status": "verified",
+      "last_checked_at": "2026-12-04T00:04:46+05:30",
+      "last_verified_at": "2026-12-03T23:04:30+05:30",
+      "source_updated_at": "Not specified in source HTML",
+      "content_hash": "2108dadf041068bd47041e688fb5e5914e6050a4d702b648018caf8e5dc8b683",
+      "version": 1,
+      "version_history": [
+        {
+          "version": 1,
+          "verified_at": "2026-12-03T23:04:30+05:30",
+          "content_hash": "2108dadf041068bd47041e688fb5e5914e6050a4d702b648018caf8e5dc8b683",
+          "char_count": 3655
+        }
+      ],
+      "notes": "[2026-12-03] Verified from official Kerala e-District HTML; later check saw transient HTTP 503."
+    },
+    {
+      "source_id": "kerala_edistrict_services",
+      "service_name": "Kerala e-District Service Categories & Portal Terms",
+      "category_id": "land_property_local",
+      "department": "Kerala State IT Mission (KSITM) & Revenue Department",
+      "jurisdiction": "State: Kerala",
+      "source_url": "https://edistrict.kerala.gov.in/generalService.htm?event=services",
+      "portal_url": "https://edistrict.kerala.gov.in/",
+      "fetch_mode": "edistrict_session_html",
+      "allow_automated_fetch": true,
+      "verification_status": "verified",
+      "last_checked_at": "2026-12-04T00:04:47+05:30",
+      "last_verified_at": "2026-12-03T23:04:32+05:30",
+      "source_updated_at": "Not specified in source HTML",
+      "content_hash": "23b8e772ea566115802ba6033b9727b082a045b896ab92e7e909b785b33d5041",
+      "version": 1,
+      "version_history": [
+        {
+          "version": 1,
+          "verified_at": "2026-12-03T23:04:32+05:30",
+          "content_hash": "23b8e772ea566115802ba6033b9727b082a045b896ab92e7e909b785b33d5041",
+          "char_count": 1483
+        }
+      ],
+      "notes": "[2026-12-03] Verified from official Kerala e-District HTML; later check saw transient HTTP 503."
+    },
+    {
+      "source_id": "myscheme_official_faq",
+      "service_name": "myScheme National Welfare Schemes Discovery Platform",
+      "category_id": "welfare_schemes",
+      "department": "National e-Governance Division (NeGD), MeitY",
+      "jurisdiction": "Central (All India)",
+      "source_url": "https://www.myscheme.gov.in/faqs",
+      "portal_url": "https://www.myscheme.gov.in/",
+      "fetch_mode": "html",
+      "allow_automated_fetch": true,
+      "verification_status": "verified",
+      "last_checked_at": "2026-12-04T00:02:19+05:30",
+      "last_verified_at": "2026-12-04T00:02:19+05:30",
+      "source_updated_at": "Not specified in source HTML",
+      "content_hash": "93503bba0452e04f4c16fb09e2bf7aee22936d287981da921986673871956385",
+      "version": 1,
+      "version_history": [
+        {
+          "version": 1,
+          "verified_at": "2026-12-03T23:04:32+05:30",
+          "content_hash": "93503bba0452e04f4c16fb09e2bf7aee22936d287981da921986673871956385",
+          "char_count": 8152
+        }
+      ],
+      "notes": "robots.txt explicitly Allow: /. Covers how citizens search central & state schemes based on eligibility."
+    },
+    {
+      "source_id": "india_gov_services_portal",
+      "service_name": "National Government Services Portal Directory",
+      "category_id": "certificates_identity",
+      "department": "National Informatics Centre (NIC)",
+      "jurisdiction": "Central (All India)",
+      "source_url": "https://www.india.gov.in/services",
+      "portal_url": "https://www.india.gov.in/services",
+      "fetch_mode": "manual_upload",
+      "allow_automated_fetch": false,
+      "verification_status": "blocked_robots_or_403",
+      "last_checked_at": "2026-12-04T00:02:21+05:30",
+      "last_verified_at": null,
+      "source_updated_at": null,
+      "content_hash": null,
+      "version": 0,
+      "version_history": [],
+      "notes": "robots.txt and /services returned HTTP 403 (access_denied) to automated client. Marked for manual review/upload; access restriction respected."
+    },
+    {
+      "source_id": "kerala_services_portal",
+      "service_name": "Kerala State Citizen Services Portal",
+      "category_id": "employment_labour",
+      "department": "Government of Kerala",
+      "jurisdiction": "State: Kerala",
+      "source_url": "https://services.kerala.gov.in/",
+      "portal_url": "https://services.kerala.gov.in/",
+      "fetch_mode": "manual_upload",
+      "allow_automated_fetch": false,
+      "verification_status": "timeout_unreachable",
+      "last_checked_at": "2026-12-04T00:02:21+05:30",
+      "last_verified_at": null,
+      "source_updated_at": null,
+      "content_hash": null,
+      "version": 0,
+      "version_history": [],
+      "notes": "HTTPS connection timed out during automated check. Marked for manual review/upload."
+    },
+    {
+      "source_id": "passport_seva_portal",
+      "service_name": "Passport Seva Online Portal",
+      "category_id": "passports_immigration",
+      "department": "Ministry of External Affairs (MEA)",
+      "jurisdiction": "Central (All India)",
+      "source_url": "https://www.passportindia.gov.in/",
+      "portal_url": "https://www.passportindia.gov.in/",
+      "fetch_mode": "manual_upload",
+      "allow_automated_fetch": false,
+      "verification_status": "spa_requires_manual_export",
+      "last_checked_at": "2026-12-04T00:02:21+05:30",
+      "last_verified_at": null,
+      "source_updated_at": null,
+      "content_hash": null,
+      "version": 0,
+      "version_history": [],
+      "notes": "Redirects to Angular SPA (/psp, 849-byte shell). Marked for official PDF/manual export upload."
+    },
+    {
+      "source_id": "digilocker_portal",
+      "service_name": "DigiLocker Citizen Digital Document Repository",
+      "category_id": "certificates_identity",
+      "department": "National e-Governance Division (NeGD), MeitY",
+      "jurisdiction": "Central (All India)",
+      "source_url": "https://www.digilocker.gov.in/",
+      "portal_url": "https://www.digilocker.gov.in/",
+      "fetch_mode": "manual_upload",
+      "allow_automated_fetch": false,
+      "verification_status": "blocked_robots_or_403",
+      "last_checked_at": "2026-12-04T00:02:21+05:30",
+      "last_verified_at": null,
+      "source_updated_at": null,
+      "content_hash": null,
+      "version": 0,
+      "version_history": [],
+      "notes": "robots.txt returned HTTP 403 and subroutes (/web/about/faq) render via SPA shell. Marked for manual official circular/PDF upload."
+    }
+  ]
+}

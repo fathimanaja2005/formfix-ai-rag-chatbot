@@ -617,11 +617,16 @@ st.markdown(CUSTOM_CSS, unsafe_allow_html=True)
 
 # Lazy import backend components to preserve full pipeline functionality
 try:
-    from rag import FormFixRAG, is_malayalam_text
-    from ingest import (
-        reindex_knowledge_base,
-        DEFAULT_KB_DIR,
-        DEFAULT_PERSIST_DIR,
+    from rag import FormFixRAG, is_malayalam_text, get_gemini_api_key, get_config_value, detect_sensitive_input
+    from ingest import DEFAULT_PERSIST_DIR
+    from official_ingest import (
+        bootstrap_official_index_if_needed,
+        load_source_registry,
+        load_taxonomy,
+        ingest_manual_official_document,
+        sync_official_sources,
+        is_url_allowlisted,
+        OFFICIAL_MANUAL_DIR,
     )
 except ImportError as e:
     st.error(f"Error loading system dependencies: {e}. Please ensure all packages from requirements.txt are installed.")
@@ -638,11 +643,22 @@ if "recent_chats" not in st.session_state:
 if "language_code" not in st.session_state:
     st.session_state.language_code = "en"
 
+if "official_bootstrapped" not in st.session_state:
+    # Streamlit Cloud compatibility: rebuild only if official collection is empty/missing
+    bootstrap_official_index_if_needed(persist_dir=DEFAULT_PERSIST_DIR)
+    st.session_state.official_bootstrapped = True
+
 if "rag_engine" not in st.session_state:
-    st.session_state.rag_engine = FormFixRAG()
+    st.session_state.rag_engine = FormFixRAG(
+        persist_dir=DEFAULT_PERSIST_DIR,
+        knowledge_mode="official",
+    )
 
 if "pending_prompt" not in st.session_state:
     st.session_state.pending_prompt = None
+
+if "admin_unlocked" not in st.session_state:
+    st.session_state.admin_unlocked = False
 
 
 # -----------------------------------------------------------------------------
@@ -703,48 +719,123 @@ with st.sidebar:
 
     st.markdown("---")
 
-    # 5. Collapsible Knowledge Base Section
-    kb_label = "📂  റഫറൻസ് രേഖകൾ (Knowledge Base)" if is_malayalam else "📂  Knowledge Base"
+    # 5. Collapsible Knowledge Base Section (Verified Official Registry & Admin View)
+    kb_label = "📂  ഔദ്യോഗിക വിവരശേഖരം (Knowledge Base)" if is_malayalam else "📂  Official Knowledge Base"
     with st.expander(kb_label, expanded=False):
-        kb_path = Path(DEFAULT_KB_DIR)
-        kb_path.mkdir(parents=True, exist_ok=True)
-        existing_files = [f for f in kb_path.iterdir() if f.suffix.lower() in [".txt", ".pdf", ".docx"]]
+        registry = load_source_registry()
+        taxonomy = load_taxonomy()
+        reg_sources = registry.get("sources", [])
+        verified_sources = [s for s in reg_sources if s.get("verification_status") == "verified"]
+        flagged_sources = [s for s in reg_sources if s.get("verification_status") != "verified"]
 
-        st.caption(f"**{len(existing_files)}** " + ("രേഖകൾ നിലവിൽ ലഭ്യമാണ്." if is_malayalam else "reference documents indexed."))
-
-        # Drag-and-drop file uploader
-        uploaded_files = st.file_uploader(
-            "Upload guidelines / forms:" if not is_malayalam else "പുതിയ രേഖകൾ അപ്‌ലോഡ് ചെയ്യുക:",
-            type=["pdf", "docx", "txt"],
-            accept_multiple_files=True,
-            help="Supported formats: PDF, DOCX, TXT.",
+        st.caption(
+            f"**{len(verified_sources)}** "
+            + ("ഔദ്യോഗിക സ്രോതസ്സുകൾ വേരിഫൈ ചെയ്‌തു" if is_malayalam else "verified official sources")
+            + f" · **{len(taxonomy.get('categories', []))}** "
+            + ("സേവന വിഭാഗങ്ങൾ" if is_malayalam else "service categories")
         )
 
-        if uploaded_files:
-            if st.button("Save & Index Documents" if not is_malayalam else "രേഖകൾ ഇൻഡെക്സ് ചെയ്യുക", use_container_width=True):
-                with st.spinner("Processing & indexing into vector store..."):
-                    saved_count = 0
-                    for uf in uploaded_files:
-                        dest = kb_path / uf.name
-                        with open(dest, "wb") as buffer:
-                            buffer.write(uf.getbuffer())
-                        saved_count += 1
+        # Compact service directory summary (Phase 1)
+        with st.popover("🗂️ Service Directory (10 Categories)" if not is_malayalam else "🗂️ സേവന വിഭാഗങ്ങൾ (10)", use_container_width=True):
+            for cat in taxonomy.get("categories", []):
+                cname = cat["name_ml"] if is_malayalam else cat["name"]
+                st.markdown(f"**{cat['order']}. {cname}**")
+                st.caption(cat.get("description", ""))
 
-                    docs_count, chunks_count = reindex_knowledge_base()
-                    st.session_state.rag_engine = FormFixRAG()
-                    st.success(f"Added {saved_count} file(s)! Indexed {chunks_count} chunks.")
-                    st.rerun()
+        # Admin-Only Knowledge Base Management (Phase 6)
+        admin_pin_env = get_config_value("FORMFIX_ADMIN_PIN")
+        is_admin = st.session_state.admin_unlocked
+        if not is_admin:
+            if admin_pin_env:
+                pin_input = st.text_input(
+                    "Admin PIN" if not is_malayalam else "അഡ്മിൻ പിൻ",
+                    type="password",
+                    key="admin_pin_input",
+                )
+                if st.button("Unlock Admin Manager", use_container_width=True):
+                    if pin_input == admin_pin_env:
+                        st.session_state.admin_unlocked = True
+                        st.rerun()
+                    else:
+                        st.error("Invalid admin PIN.")
+            else:
+                if st.checkbox("🔒 Admin KB Manager", value=False, key="admin_kb_toggle"):
+                    is_admin = True
+        if is_admin:
+            st.markdown("**Source Registry & Verification Status**")
+            for s in reg_sources:
+                status = s.get("verification_status", "pending")
+                badge = "✅" if status == "verified" else "⚠️"
+                last_chk = (s.get("last_verified_at") or s.get("last_checked_at") or "Never")[:10]
+                st.markdown(
+                    f"<div style='font-size:0.75rem; margin-bottom:6px; padding:4px 6px; border-left:2px solid #1EB88E;'>"
+                    f"{badge} <strong>{html.escape(s['service_name'])}</strong><br>"
+                    f"<span style='color:#9EAFA9;'>{html.escape(s['jurisdiction'])} · Status: <code>{html.escape(status)}</code> · Checked: {html.escape(last_chk)}</span><br>"
+                    f"<a href='{html.escape(s['source_url'])}' target='_blank' style='color:#1EB88E;'>Official Source ↗</a>"
+                    f"</div>",
+                    unsafe_allow_html=True,
+                )
 
-        if st.button("Re-sync Vector Index" if not is_malayalam else "സൂചിക പുതുക്കുക (Re-sync)", use_container_width=True):
-            with st.spinner("Re-embedding documents..."):
-                docs_count, chunks_count = reindex_knowledge_base()
-                st.session_state.rag_engine = FormFixRAG()
-                st.success(f"Indexed {docs_count} files ({chunks_count} chunks).")
+            if st.button("Check Updates (Allowlisted URLs)", use_container_width=True, key="btn_sync_official"):
+                with st.spinner("Checking allowlisted portals (respecting robots.txt)..."):
+                    sync_res = sync_official_sources()
+                    st.session_state.rag_engine = FormFixRAG(
+                        persist_dir=DEFAULT_PERSIST_DIR,
+                        knowledge_mode="official",
+                    )
+                    st.success(
+                        f"Checked {sync_res['checked']}: {sync_res['updated']} updated, "
+                        f"{sync_res['unchanged']} unchanged, {sync_res['manual_or_blocked']} manual/blocked."
+                    )
 
-        if existing_files:
-            st.markdown("<div style='font-size: 0.8rem; font-weight: 600; margin-top: 8px;'>Active Documents:</div>", unsafe_allow_html=True)
-            for f in sorted(existing_files, key=lambda x: x.name):
-                st.markdown(f"<div style='font-size: 0.76rem; color: #586561;'>• <code>{f.name}</code></div>", unsafe_allow_html=True)
+            st.markdown("---")
+            st.markdown("**Manual Official Upload (PDF / DOCX / TXT)**")
+            manual_file = st.file_uploader(
+                "Upload verified official document",
+                type=["pdf", "docx", "txt"],
+                accept_multiple_files=False,
+                key="manual_official_upload",
+            )
+            m_service = st.text_input("Service Name", placeholder="e.g., Passport Seva Fresh Application", key="m_srv")
+            m_dept = st.text_input("Department", placeholder="e.g., Ministry of External Affairs", key="m_dept")
+            m_juris = st.selectbox("Jurisdiction", ["Central (All India)", "State: Kerala"], key="m_juris")
+            m_cat = st.selectbox(
+                "Category",
+                [c["id"] for c in taxonomy.get("categories", [])] or ["certificates_identity"],
+                key="m_cat",
+            )
+            m_url = st.text_input("Allowlisted Official Source URL", placeholder="https://www.passportindia.gov.in/", key="m_url")
+            if manual_file and st.button("Verify Allowlist & Index Document", use_container_width=True, key="btn_manual_index"):
+                if not m_service.strip() or not m_url.strip():
+                    st.error("Please provide Service Name and Official Source URL.")
+                elif not is_url_allowlisted(m_url.strip()):
+                    st.error("URL is not on the approved official government allowlist.")
+                else:
+                    Path(OFFICIAL_MANUAL_DIR).mkdir(parents=True, exist_ok=True)
+                    dest = Path(OFFICIAL_MANUAL_DIR) / manual_file.name
+                    with open(dest, "wb") as buf:
+                        buf.write(manual_file.getbuffer())
+                    try:
+                        res = ingest_manual_official_document(
+                            file_path=str(dest),
+                            service_name=m_service.strip(),
+                            category_id=m_cat,
+                            department=m_dept.strip() or "Government Department",
+                            jurisdiction=m_juris,
+                            source_url=m_url.strip(),
+                            persist_dir=DEFAULT_PERSIST_DIR,
+                        )
+                        st.session_state.rag_engine = FormFixRAG(
+                            persist_dir=DEFAULT_PERSIST_DIR,
+                            knowledge_mode="official",
+                        )
+                        st.success(f"Indexed {res['chunks']} chunks (v{res['version']}) for {m_service}.")
+                        st.rerun()
+                    except Exception as ex:
+                        st.error(f"Manual upload failed: {ex}")
+        else:
+            if flagged_sources:
+                st.caption(f"{len(flagged_sources)} portal(s) flagged for manual review/upload (SPA/403/timeout).")
 
     # 6. Collapsible About FormFix
     about_label = "ℹ️  FormFix-നെ കുറിച്ച്" if is_malayalam else "ℹ️  About FormFix"
@@ -752,20 +843,21 @@ with st.sidebar:
         if is_malayalam:
             st.markdown(
                 """
-                **FormFix AI** ഇന്ത്യൻ പൗരന്മാർക്ക് സർക്കാർ അപേക്ഷാ ഫോമുകൾ, ആവശ്യമായ രേഖകൾ, നടപടിക്രമങ്ങൾ എന്നിവ ലളിതമായി മനസ്സിലാക്കാൻ സഹായിക്കുന്ന ഒരു സിവിക് ടെക്നോളജി അസിസ്റ്റന്റാണ്.
+                **FormFix AI** ഇന്ത്യൻ പൗരന്മാർക്ക് കേന്ദ്ര-കേരള സർക്കാർ സേവനങ്ങൾ, ആവശ്യമായ രേഖകൾ, നടപടിക്രമങ്ങൾ എന്നിവ ലളിതമായി മനസ്സിലാക്കാൻ സഹായിക്കുന്ന ഒരു സ്വതന്ത്ര സിവിക് ടെക്നോളജി അസിസ്റ്റന്റാണ്.
 
-                - **രേഖകളിൽ മാത്രം അധിഷ്ഠിതം:** മറുപടികൾ ലഭ്യമായ റഫറൻസ് രേഖകളിൽ നിന്നുള്ള വസ്തുതകൾ മാത്രം അടിസ്ഥാനമാക്കിയുള്ളതാണ്.
+                - **ഔദ്യോഗിക രേഖകളിൽ അധിഷ്ഠിതം:** ഉത്തരങ്ങൾ അംഗീകൃത സർക്കാർ പോർട്ടലുകളിലെ വിവരങ്ങളും വേരിഫിക്കേഷൻ തീയതിയും സഹിതം നൽകുന്നു.
+                - **സ്വകാര്യതാ സംരക്ഷണം:** ആധാർ നമ്പറോ ഒടിപിയോ പാസ്‌വേഡോ സ്വീകരിക്കില്ല.
                 - **ദ്വിഭാഷാ പിന്തുണ:** ഇംഗ്ലീഷിലും മലയാളത്തിലും ചോദിക്കാം.
                 """
             )
         else:
             st.markdown(
                 """
-                **FormFix AI** is a civic technology platform that helps citizens navigate government applications, document checklists, and eligibility requirements without administrative friction.
+                **FormFix AI** is an independent civic information assistant helping citizens understand Indian Central and Kerala government services, eligibility, fees, and required documents.
 
-                - **Document Grounded:** Answers are synthesized exclusively from verified reference documents.
-                - **Bilingual Interface:** Natural support for inquiries in English and Malayalam.
-                - **Private & Local:** Semantic retrieval operates locally with zero credentials exposed.
+                - **Official Source Grounded:** Answers cite indexed official portal records with verification dates and links.
+                - **Privacy First:** Never enter Aadhaar numbers, OTPs, or passwords; FormFix AI does not submit applications.
+                - **Bilingual Interface:** Supports questions in English and Malayalam.
                 """
             )
 
@@ -774,24 +866,24 @@ with st.sidebar:
 # MAIN CONVERSATIONAL WORKSPACE
 # -----------------------------------------------------------------------------
 
-# Friendly configuration notice if API key is not present in .env
-if not (os.getenv("GEMINI_API_KEY") or os.getenv("GOOGLE_API_KEY")):
+# Friendly configuration notice if API key is not present in .env or Streamlit secrets
+if not get_gemini_api_key():
     st.markdown(
         """
         <div class="apple-notice-bar">
             <span>⚠️</span>
-            <span><strong>Configuration Note:</strong> Gemini API Key is missing from <code>.env</code>. Document retrieval remains functional; add <code>GEMINI_API_KEY</code> for AI answers.</span>
+            <span><strong>Configuration Note:</strong> Gemini API Key is missing from <code>.env</code> or Streamlit secrets. Document retrieval remains functional; add <code>GEMINI_API_KEY</code> for AI answers.</span>
         </div>
         """,
         unsafe_allow_html=True,
     )
 
-# 1. Subtle Civic Advisory Notice Bar
+# 1. Subtle Civic Advisory Notice Bar (Phase 8)
 st.markdown(
     """
     <div class="apple-notice-bar">
         <span>🏛️</span>
-        <span><strong>Civic Demonstration Notice:</strong> Procedural guidance is illustrative sample data. For statutory filings, verify rules directly on official portals (e-District, Passport Seva, Parivahan, DigiLocker).</span>
+        <span><strong>Independent Civic Assistant:</strong> Answers are grounded in verified official government portal records (Central &amp; Kerala). FormFix AI is not an official government service — never enter Aadhaar numbers, OTPs, or passwords, and confirm final filings directly on official portals.</span>
     </div>
     """,
     unsafe_allow_html=True,
@@ -829,38 +921,38 @@ if not st.session_state.messages:
         st.markdown('<div class="suggestion-card">', unsafe_allow_html=True)
         if is_malayalam:
             if st.button(
-                "📄  **വരുമാന സർട്ടിഫിക്കറ്റ്**\n\nആവശ്യമായ രേഖകൾ, വരുമാന പരിധി & അപേക്ഷാ രീതി",
+                "📄  **കേരള ഇ-ഡിസ്ട്രിക്റ്റ്**\n\nഅക്കൗണ്ട് രജിസ്ട്രേഷൻ, ആധാർ & PDF അപ്‌ലോഡ് പരിധി",
                 key="card_income_ml",
                 use_container_width=True,
             ):
-                st.session_state.pending_prompt = "കേരള വരുമാന സർട്ടിഫിക്കറ്റിന് എന്തെല്ലാം രേഖകൾ വേണം?"
+                st.session_state.pending_prompt = "കേരള ഇ-ഡിസ്ട്രിക്റ്റിൽ അക്കൗണ്ട് തുടങ്ങുന്നതും സർട്ടിഫിക്കറ്റിന് അപേക്ഷിക്കുന്നതും എങ്ങനെയാണ്? PDF ഫയൽ സൈസ് പരിധി എത്രയാണ്?"
                 st.rerun()
         else:
             if st.button(
-                "📄  **Income Certificate**\n\nRequired proofs, eligibility & village office steps",
+                "📄  **Kerala e-District**\n\nOne Time Registration, Aadhaar match & PDF upload rules",
                 key="card_income_en",
                 use_container_width=True,
             ):
-                st.session_state.pending_prompt = "What documents are needed for Kerala Income Certificate?"
+                st.session_state.pending_prompt = "How do I register and apply for a certificate on Kerala e-District, and what are the PDF upload size limits?"
                 st.rerun()
         st.markdown("</div>", unsafe_allow_html=True)
 
         st.markdown('<div class="suggestion-card">', unsafe_allow_html=True)
         if is_malayalam:
             if st.button(
-                "🛂  **പാസ്‌പോർട്ട് നടപടിക്രമങ്ങൾ**\n\nപുതിയ പാസ്‌പോർട്ട് രേഖകൾ, PSK ഷെഡ്യൂൾ & പോലീസ് വെരിഫിക്കേഷൻ",
+                "🔁  **ലൈസൻസ് പുതുക്കൽ & IDP**\n\nDL പുതുക്കൽ സമയം, ഫോം 2/1A & അന്താരാഷ്ട്ര പെർമിറ്റ്",
                 key="card_passport_ml",
                 use_container_width=True,
             ):
-                st.session_state.pending_prompt = "പുതിയ പാസ്‌പോർട്ടിന് അപേക്ഷിക്കാനുള്ള നടപടിക്രമങ്ങൾ എന്തൊക്കെയാണ്?"
+                st.session_state.pending_prompt = "ഡ്രൈവിംഗ് ലൈസൻസ് പുതുക്കാനും അന്താരാഷ്ട്ര ഡ്രൈവിംഗ് പെർമിറ്റിനും (IDP) എന്തെല്ലാം രേഖകളും ഫീസും വേണം?"
                 st.rerun()
         else:
             if st.button(
-                "🛂  **Passport Application**\n\nFresh application workflow, PSK day guide & police verification",
+                "🔁  **DL Renewal & IDP**\n\nGrace period, Form 2 / 1A & International Driving Permit",
                 key="card_passport_en",
                 use_container_width=True,
             ):
-                st.session_state.pending_prompt = "What is the step-by-step procedure for a fresh passport?"
+                st.session_state.pending_prompt = "What are the documents, rules, and fees for Driving Licence renewal and International Driving Permit?"
                 st.rerun()
         st.markdown("</div>", unsafe_allow_html=True)
 
@@ -868,38 +960,38 @@ if not st.session_state.messages:
         st.markdown('<div class="suggestion-card">', unsafe_allow_html=True)
         if is_malayalam:
             if st.button(
-                "🚗  **ഡ്രൈവിംഗ് ലൈസൻസ്**\n\nലേണേഴ്‌സ് നിബന്ധനകൾ, ഫോം 1A മെഡിക്കൽ സർട്ടിഫിക്കറ്റ് & ടെസ്റ്റ്",
+                "🚗  **ഡ്രൈവിംഗ് ലൈസൻസ് & ഫീസ്**\n\nലേണേഴ്‌സ് യോഗ്യത, സ്ഥിരം ലൈസൻസ് & പരിവാഹൻ ഫീസ്",
                 key="card_driving_ml",
                 use_container_width=True,
             ):
-                st.session_state.pending_prompt = "ലേണേഴ്സ് ലൈസൻസുമായി തനിച്ച് വാഹനം ഓടിക്കാൻ അനുവാദമുണ്ടോ?"
+                st.session_state.pending_prompt = "ലേണേഴ്സ് ലൈസൻസിനും സ്ഥിരം ഡ്രൈവിംഗ് ലൈസൻസിനുമുള്ള യോഗ്യതയും ഔദ്യോഗിക ഫീസും എത്രയാണ്?"
                 st.rerun()
         else:
             if st.button(
-                "🚗  **Driving Licence**\n\nLearner's permit rules, Form 1A medical cert & test workflow",
+                "🚗  **Driving Licence & Fees**\n\nLearner's & Permanent DL eligibility, Form 4 & fees",
                 key="card_driving_en",
                 use_container_width=True,
             ):
-                st.session_state.pending_prompt = "Can I drive alone with a Learner's Driving Licence?"
+                st.session_state.pending_prompt = "What are the eligibility rules, procedure, and statutory fees for a Learner's Licence and Permanent Driving Licence?"
                 st.rerun()
         st.markdown("</div>", unsafe_allow_html=True)
 
         st.markdown('<div class="suggestion-card">', unsafe_allow_html=True)
         if is_malayalam:
             if st.button(
-                "🔒  **ഡിജിലോക്കർ സാധുത**\n\nഡിജിറ്റൽ രേഖകളുടെ നിയമസാധുത & സർക്കാർ അംഗീകാരം",
+                "🤝  **മൈസ്കീം ക്ഷേമപദ്ധതികൾ**\n\nകേന്ദ്ര-സംസ്ഥാന പദ്ധതികളും സ്കോളർഷിപ്പുകളും കണ്ടെത്താം",
                 key="card_digilocker_ml",
                 use_container_width=True,
             ):
-                st.session_state.pending_prompt = "ഡിജിലോക്കറിലെ ഡ്രൈവിംഗ് ലൈസൻസ് ട്രാഫിക് പോലീസ് സ്വീകരിക്കുമോ?"
+                st.session_state.pending_prompt = "മൈസ്കീം (myScheme) പോർട്ടലിലൂടെ കേന്ദ്ര-സംസ്ഥാന ക്ഷേമപദ്ധതികളും സ്കോളർഷിപ്പുകളും എങ്ങനെ കണ്ടെത്താം?"
                 st.rerun()
         else:
             if st.button(
-                "🔒  **DigiLocker Validity**\n\nLegal acceptance of digital documents & government verification",
+                "🤝  **myScheme Welfare Portal**\n\nDiscover Central & State schemes by citizen eligibility",
                 key="card_digilocker_en",
                 use_container_width=True,
             ):
-                st.session_state.pending_prompt = "Are documents in DigiLocker legally accepted by government authorities?"
+                st.session_state.pending_prompt = "How can Indian citizens search for eligible Central and State government schemes on myScheme?"
                 st.rerun()
         st.markdown("</div>", unsafe_allow_html=True)
 
@@ -907,16 +999,16 @@ if not st.session_state.messages:
 def render_source_evidence(sources: list, is_malayalam: bool = False):
     """
     Renders verifiable citation evidence cards inside an expandable accordion.
-    Displays numbered citation badges ([1], [2]), document filename, exact section or page,
-    and verbatim supporting excerpt.
+    Displays numbered citation badges ([1], [2]), official service/department/jurisdiction,
+    verification date, clickable official link, and verbatim supporting excerpt.
     """
     if not sources:
         return
 
     sources_title = (
-        "📚  തെളിവ് രേഖകൾ (Verifiable Source Evidence)"
+        "📚  തെളിവ് രേഖകൾ (Verifiable Official Source Evidence)"
         if is_malayalam
-        else "📚  Verifiable Source Evidence & Exact Excerpts"
+        else "📚  Verifiable Source Evidence & Official References"
     )
 
     with st.expander(sources_title, expanded=False):
@@ -925,6 +1017,7 @@ def render_source_evidence(sources: list, is_malayalam: bool = False):
             cite_id = s.get("citation_id", idx)
             file_name = html.escape(str(s.get("file_name", "Document")))
             doc_title = html.escape(str(s.get("doc_title", file_name)))
+            service_name = html.escape(str(s.get("service_name") or doc_title))
             location = html.escape(
                 str(s.get("page_or_section", s.get("location", f"Section {s.get('chunk_index', 0) + 1}")))
             )
@@ -936,16 +1029,38 @@ def render_source_evidence(sources: list, is_malayalam: bool = False):
                 score_pct = int(round(score * 100))
                 score_pill = f'<span class="source-score-pill">Match: {score_pct}%</span>'
 
+            dept = s.get("department")
+            juris = s.get("jurisdiction")
+            verified_dt = s.get("last_verified_date")
+            src_url = s.get("source_url") or s.get("portal_url")
+            v_status = s.get("verification_status")
+
+            official_meta_html = ""
+            if dept or juris or verified_dt or src_url:
+                parts = []
+                if juris:
+                    parts.append(f"<strong>Jurisdiction:</strong> {html.escape(str(juris))}")
+                if dept:
+                    parts.append(f"<strong>Department:</strong> {html.escape(str(dept))}")
+                if verified_dt:
+                    status_tag = " · ⚠️ Needs Recheck" if v_status == "needs_recheck" else ""
+                    parts.append(f"<strong>Verified:</strong> {html.escape(str(verified_dt))}{status_tag}")
+                if src_url:
+                    safe_url = html.escape(str(src_url))
+                    parts.append(f"<a href='{safe_url}' target='_blank' style='color:#1EB88E;'>Official Source ↗</a>")
+                official_meta_html = f"<div class='source-meta'>{' &nbsp;|&nbsp; '.join(parts)}</div>"
+
             st.markdown(
                 f"""
                 <div class="source-item">
                     <div class="source-header-row">
                         <span class="citation-badge">[{cite_id}]</span>
-                        <span class="source-tag">📄 {file_name}</span>
+                        <span class="source-tag">📄 {service_name}</span>
                         <span class="citation-location-pill">📍 {location}</span>
                         {score_pill}
                     </div>
-                    <div class="source-meta"><strong>Document:</strong> {doc_title}</div>
+                    <div class="source-meta"><strong>Document:</strong> {doc_title} (<code>{file_name}</code>)</div>
+                    {official_meta_html}
                     <div class="source-excerpt-title">Exact Supporting Excerpt:</div>
                     <div class="source-quote">"{excerpt}"</div>
                 </div>
@@ -986,14 +1101,20 @@ elif prompt_input:
 
 # 5. Execute RAG Query Pipeline
 if active_prompt:
-    # Record recent inquiry in session history
-    if active_prompt not in st.session_state.recent_chats:
+    sensitive_flag = detect_sensitive_input(active_prompt)
+    display_prompt = (
+        "[Redacted sensitive credential / Aadhaar input]"
+        if sensitive_flag
+        else active_prompt
+    )
+    # Record recent inquiry in session history (skip sensitive inputs)
+    if not sensitive_flag and active_prompt not in st.session_state.recent_chats:
         st.session_state.recent_chats.append(active_prompt)
 
     # Append user question
-    st.session_state.messages.append({"role": "user", "content": active_prompt})
+    st.session_state.messages.append({"role": "user", "content": display_prompt})
     with st.chat_message("user", avatar="👤"):
-        st.markdown(active_prompt)
+        st.markdown(display_prompt)
 
     # Generate assistant answer
     with st.chat_message("assistant", avatar="🏛️"):

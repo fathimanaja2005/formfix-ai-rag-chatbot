@@ -1,0 +1,20 @@
+{
+  "metadata": {
+    "source_id": "parivahan_dl_renewal",
+    "service_name": "Driving Licence Renewal",
+    "category_id": "driving_vehicles",
+    "department": "Ministry of Road Transport and Highways (MoRTH)",
+    "jurisdiction": "Central (All India)",
+    "source_url": "https://parivahan.gov.in/en/content/renewal",
+    "portal_url": "https://parivahan.gov.in/",
+    "doc_title": "Renewal | Parivahansewa",
+    "file_name": "parivahan_dl_renewal.json",
+    "verification_status": "verified",
+    "last_verified_date": "2026-12-04",
+    "source_updated_at": "Fri, 13 Nov 2026 05:27:43 GMT",
+    "version": 1,
+    "content_hash": "88a74ce0ad3fef56686d35d126d8e3e1d803ce08ef01eb032977102d797284ce",
+    "source_type": "official"
+  },
+  "content": "# Renewal\n\nAn application for renewal shall be entertained not more than one month before the date of expiry of the licence. If the application is late for more than five years after the date of expiry of the licence, the applicant should undergo all the formalities to obtain a fresh licence.\n\nIf the application for renewal is made previous to, or not more than 30 days after the date of expiry of the licence, the renewal will be made with effect from the date of its expiry. If the application is made more than 30 days after the date of expiry of the licence, the renewal will be made with effect from the date of receipt of proper application. In such cases a fee of Rs. 30/- will be realised.\n\n## Requirements\n\n- Driving Licence.\n- Application Form 2 .\n- Form No.1 (Self-declaration as to the physical fitness for Non-Transport Vehicles) or\n- Form 1A (Medical Certificate for Transport Vehicles only).\n- Fees as prescribed along with user charges\n\nView PDF"
+}

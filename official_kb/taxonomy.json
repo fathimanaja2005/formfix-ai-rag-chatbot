@@ -1,0 +1,310 @@
+{
+  "schema_version": "1.0.0",
+  "last_updated": "2026-12-03",
+  "supported_jurisdictions": {
+    "central": {
+      "code": "IN",
+      "name": "Central Government of India",
+      "status": "active",
+      "primary_portals": [
+        "https://www.india.gov.in/services",
+        "https://www.myscheme.gov.in/",
+        "https://www.passportindia.gov.in/",
+        "https://parivahan.gov.in/",
+        "https://www.digilocker.gov.in/"
+      ]
+    },
+    "states": {
+      "KL": {
+        "code": "KL",
+        "name": "Kerala",
+        "status": "active",
+        "primary_portals": [
+          "https://services.kerala.gov.in/",
+          "https://edistrict.kerala.gov.in/"
+        ]
+      },
+      "KA": {
+        "code": "KA",
+        "name": "Karnataka",
+        "status": "planned",
+        "primary_portals": []
+      },
+      "TN": {
+        "code": "TN",
+        "name": "Tamil Nadu",
+        "status": "planned",
+        "primary_portals": []
+      },
+      "MH": {
+        "code": "MH",
+        "name": "Maharashtra",
+        "status": "planned",
+        "primary_portals": []
+      }
+    }
+  },
+  "categories": [
+    {
+      "id": "certificates_identity",
+      "order": 1,
+      "name": "Certificates and Identity Documents",
+      "name_ml": "സർട്ടിഫിക്കറ്റുകളും തിരിച്ചറിയൽ രേഖകളും",
+      "description": "Income, caste, nativity, domicile, community, possession, and digital identity certificates.",
+      "central_services": [
+        {
+          "service_id": "in_digilocker_docs",
+          "name": "DigiLocker Issued Digital Documents",
+          "department": "Ministry of Electronics and Information Technology (MeitY)",
+          "official_portal": "https://www.digilocker.gov.in/"
+        },
+        {
+          "service_id": "in_national_services_dir",
+          "name": "National Government Services Portal — Certificates Directory",
+          "department": "National Informatics Centre (NIC)",
+          "official_portal": "https://www.india.gov.in/services"
+        }
+      ],
+      "state_services": {
+        "KL": [
+          {
+            "service_id": "kl_edistrict_certificates",
+            "name": "Kerala e-District Certificates (Income, Caste, Nativity, Domicile, Possession)",
+            "department": "Kerala State IT Mission (KSITM) & Revenue Department",
+            "official_portal": "https://edistrict.kerala.gov.in/"
+          },
+          {
+            "service_id": "kl_state_services_portal",
+            "name": "Kerala State Citizen Services Portal",
+            "department": "Government of Kerala",
+            "official_portal": "https://services.kerala.gov.in/"
+          }
+        ]
+      }
+    },
+    {
+      "id": "passports_immigration",
+      "order": 2,
+      "name": "Passports and Immigration-Related Government Guidance",
+      "name_ml": "പാസ്‌പോർട്ടും ഇമിഗ്രേഷൻ സേവനങ്ങളും",
+      "description": "Fresh passport, re-issue, Tatkaal, Police Clearance Certificate (PCC), and PSK procedures.",
+      "central_services": [
+        {
+          "service_id": "in_passport_seva",
+          "name": "Passport Seva (Fresh, Re-issue, Tatkaal, PCC)",
+          "department": "Ministry of External Affairs (MEA)",
+          "official_portal": "https://www.passportindia.gov.in/"
+        }
+      ],
+      "state_services": {
+        "KL": []
+      }
+    },
+    {
+      "id": "driving_vehicles",
+      "order": 3,
+      "name": "Driving Licences and Vehicle Services",
+      "name_ml": "ഡ്രൈവിംഗ് ലൈസൻസും വാഹന സേവനങ്ങളും",
+      "description": "Learner's licence, permanent driving licence, renewal, duplicate DL, IDP, RC transfer, and Vahan services.",
+      "central_services": [
+        {
+          "service_id": "in_parivahan_sarathi",
+          "name": "Parivahan Sarathi — Driving Licence Services",
+          "department": "Ministry of Road Transport and Highways (MoRTH)",
+          "official_portal": "https://parivahan.gov.in/"
+        },
+        {
+          "service_id": "in_parivahan_vahan",
+          "name": "Parivahan Vahan — Vehicle Registration & RC Services",
+          "department": "Ministry of Road Transport and Highways (MoRTH)",
+          "official_portal": "https://parivahan.gov.in/"
+        }
+      ],
+      "state_services": {
+        "KL": [
+          {
+            "service_id": "kl_mvd_sarathi",
+            "name": "Kerala Motor Vehicles Department via Parivahan Sarathi/Vahan",
+            "department": "Motor Vehicles Department, Government of Kerala",
+            "official_portal": "https://parivahan.gov.in/"
+          }
+        ]
+      }
+    },
+    {
+      "id": "education_scholarships",
+      "order": 4,
+      "name": "Education and Scholarships",
+      "name_ml": "വിദ്യാഭ്യാസവും സ്കോളർഷിപ്പുകളും",
+      "description": "Central and state student scholarships, fee reimbursements, and digital academic records.",
+      "central_services": [
+        {
+          "service_id": "in_myscheme_education",
+          "name": "Central Education & Scholarship Schemes Discovery (myScheme)",
+          "department": "National e-Governance Division (NeGD) / MeitY",
+          "official_portal": "https://www.myscheme.gov.in/"
+        }
+      ],
+      "state_services": {
+        "KL": [
+          {
+            "service_id": "kl_edistrict_education_certs",
+            "name": "Community/Nativity/Income Certificates for Scholarship Applications",
+            "department": "Revenue Department, Government of Kerala",
+            "official_portal": "https://edistrict.kerala.gov.in/"
+          }
+        ]
+      }
+    },
+    {
+      "id": "welfare_schemes",
+      "order": 5,
+      "name": "Welfare, Pensions, and Government Schemes",
+      "name_ml": "ക്ഷേമപദ്ധതികളും പെൻഷനുകളും",
+      "description": "Social security pensions, DBT welfare schemes, and eligibility-based scheme discovery.",
+      "central_services": [
+        {
+          "service_id": "in_myscheme_portal",
+          "name": "myScheme National Welfare Scheme Discovery",
+          "department": "National e-Governance Division (NeGD) / MeitY",
+          "official_portal": "https://www.myscheme.gov.in/"
+        }
+      ],
+      "state_services": {
+        "KL": [
+          {
+            "service_id": "kl_edistrict_welfare_support",
+            "name": "Kerala Compensation Claims & Destitute/Widow Certificates",
+            "department": "Revenue & Social Justice Departments via Kerala e-District",
+            "official_portal": "https://edistrict.kerala.gov.in/"
+          }
+        ]
+      }
+    },
+    {
+      "id": "healthcare_public",
+      "order": 6,
+      "name": "Healthcare and Public Services",
+      "name_ml": "ആരോഗ്യവും പൊതുസേവനങ്ങളും",
+      "description": "Public health insurance schemes, citizen grievances, RTI, and utility public services.",
+      "central_services": [
+        {
+          "service_id": "in_myscheme_health",
+          "name": "Central Health & Insurance Schemes (via myScheme)",
+          "department": "Ministry of Health & Family Welfare / NeGD",
+          "official_portal": "https://www.myscheme.gov.in/"
+        }
+      ],
+      "state_services": {
+        "KL": [
+          {
+            "service_id": "kl_edistrict_rti_grievance",
+            "name": "Kerala e-District Public Grievance, RTI & Utility Services",
+            "department": "Kerala State IT Mission (KSITM)",
+            "official_portal": "https://edistrict.kerala.gov.in/"
+          }
+        ]
+      }
+    },
+    {
+      "id": "employment_labour",
+      "order": 7,
+      "name": "Employment and Labour Services",
+      "name_ml": "തൊഴിലും ലേബർ സേവനങ്ങളും",
+      "description": "Employment registration, skill development schemes, worker welfare, and social security.",
+      "central_services": [
+        {
+          "service_id": "in_myscheme_employment",
+          "name": "Central Employment & Skill Schemes (via myScheme)",
+          "department": "Ministry of Labour & Employment / NeGD",
+          "official_portal": "https://www.myscheme.gov.in/"
+        }
+      ],
+      "state_services": {
+        "KL": [
+          {
+            "service_id": "kl_services_employment",
+            "name": "Kerala Employment & Labour Portal Services",
+            "department": "Department of Labour & Skills, Government of Kerala",
+            "official_portal": "https://services.kerala.gov.in/"
+          }
+        ]
+      }
+    },
+    {
+      "id": "business_tax",
+      "order": 8,
+      "name": "Business Registration, MSME, GST, and Tax Services",
+      "name_ml": "വ്യാപാര രജിസ്ട്രേഷൻ, MSME, GST & നികുതി സേവനങ്ങൾ",
+      "description": "MSME/Udyam schemes, industry licences, GST, and commercial transport permits.",
+      "central_services": [
+        {
+          "service_id": "in_india_gov_business",
+          "name": "National Portal Business & Tax Services Directory",
+          "department": "National Informatics Centre (NIC)",
+          "official_portal": "https://www.india.gov.in/services"
+        }
+      ],
+      "state_services": {
+        "KL": [
+          {
+            "service_id": "kl_edistrict_wood_licence",
+            "name": "Licence for Wood-Based Industries & State Licences",
+            "department": "Forest & Industries Departments via Kerala e-District",
+            "official_portal": "https://edistrict.kerala.gov.in/"
+          }
+        ]
+      }
+    },
+    {
+      "id": "land_property_local",
+      "order": 9,
+      "name": "Land, Property, and Local Government Services",
+      "name_ml": "ഭൂമി, വസ്തു & തദ്ദേശ സ്വയംഭരണ സേവനങ്ങൾ",
+      "description": "Possession certificates, location sketches, revenue court cases, and local body civic services.",
+      "central_services": [
+        {
+          "service_id": "in_india_gov_land",
+          "name": "National Portal Land & Property Services Directory",
+          "department": "National Informatics Centre (NIC)",
+          "official_portal": "https://www.india.gov.in/services"
+        }
+      ],
+      "state_services": {
+        "KL": [
+          {
+            "service_id": "kl_edistrict_land_revenue",
+            "name": "Kerala e-District Revenue Cases, Possession & Property Certificates",
+            "department": "Revenue Department, Government of Kerala",
+            "official_portal": "https://edistrict.kerala.gov.in/"
+          }
+        ]
+      }
+    },
+    {
+      "id": "agriculture_rural",
+      "order": 10,
+      "name": "Agriculture and Rural Development",
+      "name_ml": "കൃഷിയും ഗ്രാമവികസനവും",
+      "description": "Farmer support schemes, crop insurance, agricultural subsidies, and rural welfare.",
+      "central_services": [
+        {
+          "service_id": "in_myscheme_agriculture",
+          "name": "Central Agriculture & Rural Schemes (via myScheme)",
+          "department": "Ministry of Agriculture & Farmers Welfare / NeGD",
+          "official_portal": "https://www.myscheme.gov.in/"
+        }
+      ],
+      "state_services": {
+        "KL": [
+          {
+            "service_id": "kl_services_agriculture",
+            "name": "Kerala Agriculture & Farmer Services",
+            "department": "Department of Agriculture Development & Farmers' Welfare, Kerala",
+            "official_portal": "https://services.kerala.gov.in/"
+          }
+        ]
+      }
+    }
+  ]
+}

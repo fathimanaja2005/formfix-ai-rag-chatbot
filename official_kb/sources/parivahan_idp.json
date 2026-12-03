@@ -1,0 +1,20 @@
+{
+  "metadata": {
+    "source_id": "parivahan_idp",
+    "service_name": "International Driving Permit (IDP)",
+    "category_id": "driving_vehicles",
+    "department": "Ministry of Road Transport and Highways (MoRTH)",
+    "jurisdiction": "Central (All India)",
+    "source_url": "https://parivahan.gov.in/en/content/international-driving-permit",
+    "portal_url": "https://parivahan.gov.in/",
+    "doc_title": "International Driving Permit | Parivahansewa",
+    "file_name": "parivahan_idp.json",
+    "verification_status": "verified",
+    "last_verified_date": "2026-12-04",
+    "source_updated_at": "Fri, 13 Nov 2026 05:28:13 GMT",
+    "version": 1,
+    "content_hash": "54525cda221c79cfd6eaa6ffda7b6522a562ec635c0e72ca061a2590424a1057",
+    "source_type": "official"
+  },
+  "content": "# International Driving Permit\n\n## International Driving Permit\n\nInternational Driving Permit will be issued to an applicant who holds a valid Indian Licence and who is a resident of India. The application shall be made in Form 4A or in writing to the RTO within whose jurisdiction the applicant resides, specifying the countries to be visited and the duration of stay etc.\n\n## Requirements\n\n- Valid driving Licence held by the applicant and copies thereon.\n- Copies of Passport, Visa ( where applicable) and Air ticket for verification.\n- Fees as prescribed along with user charges.\n\nView PDF"
+}

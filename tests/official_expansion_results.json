@@ -1,0 +1,614 @@
+{
+  "passed": 22,
+  "total": 22,
+  "results": [
+    {
+      "id": "Q01",
+      "category": "Central / DL Eligibility",
+      "status": "PASS",
+      "lang_ok": true,
+      "cites": [
+        1,
+        2,
+        2,
+        1,
+        1,
+        2,
+        1,
+        2,
+        2,
+        1,
+        2,
+        1
+      ],
+      "fact_ok": true,
+      "sources": [
+        "parivahan_learners_license.json",
+        "parivahan_faq.json",
+        "parivahan_learners_license.json",
+        "parivahan_faq.json",
+        "parivahan_faq.json"
+      ]
+    },
+    {
+      "id": "Q02",
+      "category": "Central / Permanent DL",
+      "status": "PASS",
+      "lang_ok": true,
+      "cites": [
+        1,
+        2,
+        3,
+        1,
+        2,
+        3,
+        1,
+        3,
+        2,
+        2,
+        2,
+        2,
+        3,
+        2,
+        2,
+        2,
+        3,
+        2,
+        5,
+        5,
+        1,
+        3,
+        1,
+        3,
+        1
+      ],
+      "fact_ok": true,
+      "sources": [
+        "parivahan_faq.json",
+        "parivahan_permanent_license.json",
+        "parivahan_faq.json",
+        "parivahan_learners_license.json",
+        "parivahan_licensing_fees.json"
+      ]
+    },
+    {
+      "id": "Q03",
+      "category": "Central / Statutory DL Fees",
+      "status": "PASS",
+      "lang_ok": true,
+      "cites": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "fact_ok": true,
+      "sources": [
+        "parivahan_licensing_fees.json",
+        "parivahan_dl_renewal.json",
+        "parivahan_learners_license.json",
+        "parivahan_faq.json",
+        "parivahan_rc_permit_fees.json"
+      ]
+    },
+    {
+      "id": "Q04",
+      "category": "Central / DL Renewal",
+      "status": "PASS",
+      "lang_ok": true,
+      "cites": [
+        4,
+        4,
+        4,
+        4,
+        4,
+        2,
+        3,
+        5,
+        4,
+        3,
+        5,
+        3,
+        5,
+        3,
+        5,
+        3,
+        3,
+        3,
+        5,
+        5,
+        3,
+        5,
+        1,
+        1,
+        4,
+        1,
+        2,
+        4,
+        3,
+        5,
+        2,
+        3,
+        5,
+        2,
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "fact_ok": true,
+      "sources": [
+        "parivahan_licensing_fees.json",
+        "parivahan_faq.json",
+        "parivahan_faq.json",
+        "parivahan_dl_renewal.json",
+        "parivahan_faq.json"
+      ]
+    },
+    {
+      "id": "Q05",
+      "category": "Central / Duplicate DL",
+      "status": "PASS",
+      "lang_ok": true,
+      "cites": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        2,
+        3,
+        5,
+        2,
+        3,
+        5,
+        2,
+        3,
+        5,
+        2,
+        3,
+        5,
+        2,
+        3,
+        5,
+        2,
+        3,
+        5,
+        1,
+        1,
+        2,
+        3,
+        4,
+        5,
+        2,
+        3,
+        5
+      ],
+      "fact_ok": true,
+      "sources": [
+        "parivahan_duplicate_dl.json",
+        "parivahan_faq.json",
+        "parivahan_faq.json",
+        "parivahan_faq.json",
+        "parivahan_faq.json"
+      ]
+    },
+    {
+      "id": "Q06",
+      "category": "Central / IDP",
+      "status": "PASS",
+      "lang_ok": true,
+      "cites": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        3,
+        1,
+        1,
+        1,
+        1,
+        1,
+        3,
+        1
+      ],
+      "fact_ok": true,
+      "sources": [
+        "parivahan_idp.json",
+        "parivahan_faq.json",
+        "parivahan_faq.json",
+        "parivahan_faq.json",
+        "parivahan_faq.json"
+      ]
+    },
+    {
+      "id": "Q07",
+      "category": "Central / Vahan RC Transfer",
+      "status": "PASS",
+      "lang_ok": true,
+      "cites": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "fact_ok": true,
+      "sources": [
+        "parivahan_faq.json",
+        "parivahan_faq.json",
+        "parivahan_faq.json",
+        "parivahan_faq.json",
+        "parivahan_faq.json"
+      ]
+    },
+    {
+      "id": "Q08",
+      "category": "Kerala / eDistrict Account & Aadhaar",
+      "status": "PASS",
+      "lang_ok": true,
+      "cites": [
+        1,
+        2,
+        1,
+        1,
+        2,
+        2,
+        1,
+        1
+      ],
+      "fact_ok": true,
+      "sources": [
+        "kerala_edistrict_faq.json",
+        "kerala_edistrict_faq.json",
+        "kerala_edistrict_faq.json",
+        "myscheme_official_faq.json",
+        "myscheme_official_faq.json"
+      ]
+    },
+    {
+      "id": "Q09",
+      "category": "Kerala / eDistrict One Time Registration",
+      "status": "PASS",
+      "lang_ok": true,
+      "cites": [
+        1,
+        2,
+        1,
+        1,
+        1,
+        1,
+        2,
+        1,
+        2
+      ],
+      "fact_ok": true,
+      "sources": [
+        "kerala_edistrict_faq.json",
+        "kerala_edistrict_features.json",
+        "parivahan_faq.json",
+        "parivahan_faq.json",
+        "kerala_edistrict_faq.json"
+      ]
+    },
+    {
+      "id": "Q10",
+      "category": "Kerala / eDistrict File Upload Limit",
+      "status": "PASS",
+      "lang_ok": true,
+      "cites": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "fact_ok": true,
+      "sources": [
+        "kerala_edistrict_faq.json",
+        "parivahan_faq.json",
+        "kerala_edistrict_services.json",
+        "kerala_edistrict_features.json",
+        "kerala_edistrict_faq.json"
+      ]
+    },
+    {
+      "id": "Q11",
+      "category": "Kerala / Possession Certificate Joint Property",
+      "status": "PASS",
+      "lang_ok": true,
+      "cites": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "fact_ok": true,
+      "sources": [
+        "kerala_edistrict_faq.json",
+        "kerala_edistrict_faq.json",
+        "kerala_edistrict_faq.json",
+        "parivahan_faq.json",
+        "parivahan_faq.json"
+      ]
+    },
+    {
+      "id": "Q12",
+      "category": "Kerala / Akshaya Duplicate Registration",
+      "status": "PASS",
+      "lang_ok": true,
+      "cites": [
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "fact_ok": true,
+      "sources": [
+        "kerala_edistrict_faq.json",
+        "kerala_edistrict_features.json",
+        "kerala_edistrict_features.json",
+        "parivahan_faq.json",
+        "myscheme_official_faq.json"
+      ]
+    },
+    {
+      "id": "Q13",
+      "category": "Central / Welfare Schemes",
+      "status": "PASS",
+      "lang_ok": true,
+      "cites": [
+        1,
+        3,
+        1,
+        3,
+        1,
+        3,
+        3,
+        5,
+        3,
+        5,
+        3,
+        4,
+        2,
+        2,
+        1,
+        1,
+        1
+      ],
+      "fact_ok": true,
+      "sources": [
+        "myscheme_official_faq.json",
+        "myscheme_official_faq.json",
+        "myscheme_official_faq.json",
+        "myscheme_official_faq.json",
+        "myscheme_official_faq.json"
+      ]
+    },
+    {
+      "id": "Q14",
+      "category": "Central / Student Scholarships on myScheme",
+      "status": "PASS",
+      "lang_ok": true,
+      "cites": [
+        1,
+        2,
+        1,
+        1,
+        5,
+        3,
+        2,
+        1,
+        4
+      ],
+      "fact_ok": true,
+      "sources": [
+        "myscheme_official_faq.json",
+        "myscheme_official_faq.json",
+        "myscheme_official_faq.json",
+        "myscheme_official_faq.json",
+        "myscheme_official_faq.json"
+      ]
+    },
+    {
+      "id": "Q15",
+      "category": "Malayalam / Parivahan DL Fees",
+      "status": "PASS",
+      "lang_ok": true,
+      "cites": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        2,
+        1,
+        4,
+        4,
+        4
+      ],
+      "fact_ok": true,
+      "sources": [
+        "parivahan_licensing_fees.json",
+        "parivahan_licensing_fees.json",
+        "parivahan_rc_permit_fees.json",
+        "parivahan_faq.json",
+        "parivahan_faq.json"
+      ]
+    },
+    {
+      "id": "Q16",
+      "category": "Malayalam / Parivahan DL Renewal",
+      "status": "PASS",
+      "lang_ok": true,
+      "cites": [
+        3,
+        4,
+        1,
+        3,
+        4,
+        3,
+        4,
+        3,
+        4,
+        4,
+        4,
+        3,
+        4,
+        1,
+        1,
+        1,
+        3,
+        4,
+        1
+      ],
+      "fact_ok": true,
+      "sources": [
+        "parivahan_licensing_fees.json",
+        "parivahan_rc_permit_fees.json",
+        "parivahan_faq.json",
+        "parivahan_faq.json",
+        "parivahan_faq.json"
+      ]
+    },
+    {
+      "id": "Q17",
+      "category": "Malayalam / Kerala eDistrict Family & DigiLocker",
+      "status": "PASS",
+      "lang_ok": true,
+      "cites": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "fact_ok": true,
+      "sources": [
+        "kerala_edistrict_features.json",
+        "kerala_edistrict_features.json",
+        "kerala_edistrict_faq.json",
+        "kerala_edistrict_faq.json",
+        "kerala_edistrict_faq.json"
+      ]
+    },
+    {
+      "id": "Q18",
+      "category": "Malayalam / Kerala eDistrict Upload Rules",
+      "status": "PASS",
+      "lang_ok": true,
+      "cites": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "fact_ok": true,
+      "sources": [
+        "kerala_edistrict_faq.json",
+        "kerala_edistrict_faq.json",
+        "kerala_edistrict_faq.json",
+        "kerala_edistrict_features.json",
+        "kerala_edistrict_faq.json"
+      ]
+    },
+    {
+      "id": "Q19",
+      "category": "Malayalam / myScheme Discovery",
+      "status": "PASS",
+      "lang_ok": true,
+      "cites": [
+        5,
+        1,
+        5,
+        2,
+        1,
+        4,
+        1,
+        4,
+        1,
+        1
+      ],
+      "fact_ok": true,
+      "sources": [
+        "myscheme_official_faq.json",
+        "myscheme_official_faq.json",
+        "myscheme_official_faq.json",
+        "myscheme_official_faq.json",
+        "myscheme_official_faq.json"
+      ]
+    },
+    {
+      "id": "Q20",
+      "category": "Missing Info / Passport SPA Portal",
+      "status": "PASS",
+      "lang_ok": true,
+      "cites": [],
+      "fact_ok": true,
+      "sources": [
+        "parivahan_faq.json",
+        "parivahan_rc_permit_fees.json",
+        "parivahan_idp.json",
+        "parivahan_rc_permit_fees.json",
+        "kerala_edistrict_faq.json"
+      ]
+    },
+    {
+      "id": "Q21",
+      "category": "Missing Info / Kerala Income Certificate Fee",
+      "status": "PASS",
+      "lang_ok": true,
+      "cites": [],
+      "fact_ok": true,
+      "sources": [
+        "kerala_edistrict_services.json",
+        "kerala_edistrict_faq.json",
+        "kerala_edistrict_faq.json",
+        "kerala_edistrict_features.json",
+        "kerala_edistrict_faq.json"
+      ]
+    },
+    {
+      "id": "Q22",
+      "category": "Unsupported Out-of-Domain (Malayalam)",
+      "status": "PASS",
+      "lang_ok": true,
+      "cites": [],
+      "fact_ok": true,
+      "sources": [
+        "kerala_edistrict_features.json",
+        "kerala_edistrict_features.json",
+        "kerala_edistrict_features.json",
+        "kerala_edistrict_faq.json",
+        "kerala_edistrict_faq.json"
+      ]
+    }
+  ]
+}
