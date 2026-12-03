@@ -627,7 +627,7 @@ try:
         "get_config_value",
         lambda key, default=None: os.getenv(key) or default,
     )
-    from ingest import DEFAULT_PERSIST_DIR
+    from ingest import DEFAULT_PERSIST_DIR, get_embedding_model
     from official_ingest import (
         bootstrap_official_index_if_needed,
         load_source_registry,
@@ -642,6 +642,28 @@ except ImportError as e:
     st.stop()
 
 
+@st.cache_resource(show_spinner=False)
+def get_shared_embedding_model():
+    """Loads the multilingual embedding model once per server process."""
+    return get_embedding_model()
+
+
+@st.cache_resource(show_spinner="Initializing verified official knowledge base...")
+def ensure_official_kb_bootstrapped(_embedding_model):
+    """
+    Process-wide bootstrap guard backed by thread + file lock and manifest checking.
+    Prevents duplicate/concurrent rebuild races across sessions or health-check probes.
+    """
+    bootstrap_official_index_if_needed(
+        persist_dir=DEFAULT_PERSIST_DIR,
+        embedding_model=_embedding_model,
+    )
+    return True
+
+
+_shared_embedding_model = get_shared_embedding_model()
+ensure_official_kb_bootstrapped(_shared_embedding_model)
+
 # Session State Initialization
 if "messages" not in st.session_state:
     st.session_state.messages = []
@@ -652,15 +674,20 @@ if "recent_chats" not in st.session_state:
 if "language_code" not in st.session_state:
     st.session_state.language_code = "en"
 
-if "official_bootstrapped" not in st.session_state:
-    # Streamlit Cloud compatibility: rebuild only if official collection is empty/missing
-    bootstrap_official_index_if_needed(persist_dir=DEFAULT_PERSIST_DIR)
-    st.session_state.official_bootstrapped = True
-
 if "rag_engine" not in st.session_state:
     st.session_state.rag_engine = FormFixRAG(
         persist_dir=DEFAULT_PERSIST_DIR,
         knowledge_mode="official",
+        embedding_model=_shared_embedding_model,
+    )
+elif not st.session_state.rag_engine.is_collection_ready():
+    ensure_official_kb_bootstrapped.clear()
+    ensure_official_kb_bootstrapped(_shared_embedding_model)
+    st.session_state.rag_engine.invalidate_vector_store()
+    st.session_state.rag_engine = FormFixRAG(
+        persist_dir=DEFAULT_PERSIST_DIR,
+        knowledge_mode="official",
+        embedding_model=_shared_embedding_model,
     )
 
 if "pending_prompt" not in st.session_state:
@@ -787,10 +814,16 @@ with st.sidebar:
 
             if st.button("Check Updates (Allowlisted URLs)", use_container_width=True, key="btn_sync_official"):
                 with st.spinner("Checking allowlisted portals (respecting robots.txt)..."):
-                    sync_res = sync_official_sources()
+                    sync_res = sync_official_sources(
+                        persist_dir=DEFAULT_PERSIST_DIR,
+                        embedding_model=_shared_embedding_model,
+                    )
+                    ensure_official_kb_bootstrapped.clear()
+                    ensure_official_kb_bootstrapped(_shared_embedding_model)
                     st.session_state.rag_engine = FormFixRAG(
                         persist_dir=DEFAULT_PERSIST_DIR,
                         knowledge_mode="official",
+                        embedding_model=_shared_embedding_model,
                     )
                     st.success(
                         f"Checked {sync_res['checked']}: {sync_res['updated']} updated, "
@@ -833,10 +866,14 @@ with st.sidebar:
                             jurisdiction=m_juris,
                             source_url=m_url.strip(),
                             persist_dir=DEFAULT_PERSIST_DIR,
+                            embedding_model=_shared_embedding_model,
                         )
+                        ensure_official_kb_bootstrapped.clear()
+                        ensure_official_kb_bootstrapped(_shared_embedding_model)
                         st.session_state.rag_engine = FormFixRAG(
                             persist_dir=DEFAULT_PERSIST_DIR,
                             knowledge_mode="official",
+                            embedding_model=_shared_embedding_model,
                         )
                         st.success(f"Indexed {res['chunks']} chunks (v{res['version']}) for {m_service}.")
                         st.rerun()

@@ -14,21 +14,37 @@ from langchain_core.documents import Document
 from langchain_chroma import Chroma
 from langchain_core.prompts import PromptTemplate
 
+from chromadb.errors import NotFoundError
+
 from ingest import (
     get_embedding_model,
     get_existing_vector_store,
+    get_or_create_vector_store,
+    resolve_persist_dir,
     DEFAULT_PERSIST_DIR,
     DEFAULT_KB_DIR,
     COLLECTION_NAME,
 )
 
 try:
-    from official_ingest import OFFICIAL_COLLECTION_NAME
+    from official_ingest import (
+        OFFICIAL_COLLECTION_NAME,
+        bootstrap_official_index_if_needed,
+    )
 except ImportError:
     OFFICIAL_COLLECTION_NAME = os.getenv(
         "OFFICIAL_CHROMA_COLLECTION_NAME",
         "formfix_official_gov_docs",
     )
+    bootstrap_official_index_if_needed = None
+
+
+def _is_missing_collection_error(exc: Exception) -> bool:
+    """Detects ChromaDB missing/deleted collection exceptions such as NotFoundError."""
+    if isinstance(exc, NotFoundError):
+        return True
+    msg = str(exc).lower()
+    return "does not exist" in msg or "collection [" in msg or "notfounderror" in msg
 
 load_dotenv()
 logger = logging.getLogger(__name__)
@@ -361,7 +377,7 @@ class FormFixRAG:
         knowledge_mode: str = "sample",
         collection_name: Optional[str] = None,
     ):
-        self.persist_dir = persist_dir
+        self.persist_dir = resolve_persist_dir(persist_dir)
         self.knowledge_mode = knowledge_mode if knowledge_mode in ("official", "sample") else "sample"
         self.collection_name = collection_name or (
             OFFICIAL_COLLECTION_NAME if self.knowledge_mode == "official" else COLLECTION_NAME
@@ -381,14 +397,60 @@ class FormFixRAG:
         if self.api_key:
             self._init_llm()
 
-    def _init_vector_store(self):
-        """Initializes connection to the persistent Chroma store for the configured collection."""
+    def invalidate_vector_store(self) -> None:
+        """Clears any cached Chroma vector-store handle so the next access re-attaches cleanly."""
+        self._vector_store = None
+
+    def is_collection_ready(self) -> bool:
+        """Verifies whether the cached vector-store handle is attached and non-empty."""
+        if self._vector_store is None:
+            return False
+        try:
+            col = getattr(self._vector_store, "_collection", None)
+            if col is None:
+                return False
+            return int(col.count()) > 0
+        except Exception:
+            return False
+
+    def _init_vector_store(self, allow_bootstrap: bool = True):
+        """
+        Initializes connection to the persistent Chroma store for the configured collection.
+        Safely bootstraps missing official collections and refreshes stale handles.
+        """
         try:
             self._vector_store = get_existing_vector_store(
                 persist_dir=self.persist_dir,
                 embedding_model=self.embedding_model,
                 collection_name=self.collection_name,
+                create_if_missing=False,
             )
+
+            # Validate handle & chunk count; handle ephemeral reset or missing official index
+            needs_recovery = self._vector_store is None
+            if not needs_recovery:
+                try:
+                    cnt = int(self._vector_store._collection.count())
+                    if self.knowledge_mode == "official" and cnt == 0:
+                        needs_recovery = True
+                except Exception as handle_err:
+                    logger.warning(f"Stale Chroma handle detected during init ({handle_err}); refreshing...")
+                    self._vector_store = None
+                    needs_recovery = True
+
+            if needs_recovery and allow_bootstrap and self.knowledge_mode == "official" and bootstrap_official_index_if_needed:
+                bootstrap_official_index_if_needed(
+                    persist_dir=self.persist_dir,
+                    embedding_model=self.embedding_model,
+                    collection_name=self.collection_name,
+                )
+                self._vector_store = get_existing_vector_store(
+                    persist_dir=self.persist_dir,
+                    embedding_model=self.embedding_model,
+                    collection_name=self.collection_name,
+                    create_if_missing=True,
+                )
+
             if self._vector_store:
                 logger.info(f"ChromaDB vector store '{self.collection_name}' attached successfully.")
             else:
@@ -445,7 +507,7 @@ class FormFixRAG:
             return []
 
         if self._vector_store is None:
-            self._init_vector_store()
+            self._init_vector_store(allow_bootstrap=True)
             if self._vector_store is None:
                 logger.warning("Vector store is not initialized or empty.")
                 return []
@@ -453,44 +515,73 @@ class FormFixRAG:
         search_query = expand_bilingual_query(query.strip())
         logger.info(f"Retrieval query: '{query}' -> Search representation: '{search_query}'")
 
-        try:
-            # Fetch candidates to allow deduplication across duplicate doc formats (.docx vs .txt)
-            fetch_k = max(k * 2, 12)
-            docs_and_scores = self._vector_store.similarity_search_with_relevance_scores(search_query, k=fetch_k)
+        fetch_k = max(k * 2, 12)
+        docs_and_scores = None
+        last_error: Optional[Exception] = None
 
-            seen_texts: List[str] = []
-            retrieved: List[Document] = []
-
-            for doc, score in docs_and_scores:
-                score_val = float(score)
-                if score_threshold is not None and score_val < score_threshold:
-                    continue
-
-                text = doc.page_content.strip()
-                norm_key = re.sub(r"\W+", "", text[:120].lower())
-
-                # Check if this chunk is a near-duplicate of an already selected chunk
-                is_duplicate = False
-                for seen in seen_texts:
-                    if norm_key[:60] in seen or seen[:60] in norm_key:
-                        is_duplicate = True
-                        break
-
-                if not is_duplicate:
-                    seen_texts.append(norm_key)
-                    doc.metadata["similarity_score"] = score_val
-                    retrieved.append(doc)
-                    if len(retrieved) >= k:
-                        break
-
-            return retrieved
-        except Exception as e:
-            logger.error(f"Error during retrieval: {e}")
+        for attempt in range(2):
             try:
-                return self._vector_store.similarity_search(search_query, k=k)
+                docs_and_scores = self._vector_store.similarity_search_with_relevance_scores(
+                    search_query, k=fetch_k
+                )
+                break
+            except Exception as e:
+                last_error = e
+                if attempt == 0 and _is_missing_collection_error(e):
+                    logger.warning(
+                        f"Missing/stale Chroma collection handle detected during retrieval ({e}); "
+                        "clearing cached handle and recovering collection..."
+                    )
+                    self.invalidate_vector_store()
+                    if self.knowledge_mode == "official" and bootstrap_official_index_if_needed:
+                        bootstrap_official_index_if_needed(
+                            persist_dir=self.persist_dir,
+                            embedding_model=self.embedding_model,
+                            collection_name=self.collection_name,
+                        )
+                    self._vector_store = get_or_create_vector_store(
+                        persist_dir=self.persist_dir,
+                        embedding_model=self.embedding_model,
+                        collection_name=self.collection_name,
+                    )
+                    continue
+                logger.error(f"Error during retrieval: {e}")
+                break
+
+        if docs_and_scores is None:
+            try:
+                if self._vector_store is not None:
+                    return self._vector_store.similarity_search(search_query, k=k)
             except Exception as e2:
-                logger.error(f"Fallback similarity search failed: {e2}")
-                return []
+                logger.error(f"Fallback similarity search failed ({last_error}): {e2}")
+            return []
+
+        seen_texts: List[str] = []
+        retrieved: List[Document] = []
+
+        for doc, score in docs_and_scores:
+            score_val = float(score)
+            if score_threshold is not None and score_val < score_threshold:
+                continue
+
+            text = doc.page_content.strip()
+            norm_key = re.sub(r"\W+", "", text[:120].lower())
+
+            # Check if this chunk is a near-duplicate of an already selected chunk
+            is_duplicate = False
+            for seen in seen_texts:
+                if norm_key[:60] in seen or seen[:60] in norm_key:
+                    is_duplicate = True
+                    break
+
+            if not is_duplicate:
+                seen_texts.append(norm_key)
+                doc.metadata["similarity_score"] = score_val
+                retrieved.append(doc)
+                if len(retrieved) >= k:
+                    break
+
+        return retrieved
 
     def format_context(self, docs: List[Document]) -> str:
         """

@@ -6,8 +6,12 @@ Handles loading TXT, PDF, and DOCX documents, chunking, and embedding into Chrom
 import os
 import re
 import glob
+import time
 import logging
-from typing import List, Optional
+import hashlib
+import threading
+from contextlib import contextmanager
+from typing import List, Optional, Dict
 from pathlib import Path
 from dotenv import load_dotenv
 
@@ -26,8 +30,27 @@ load_dotenv()
 logging.basicConfig(level=logging.INFO, format="%(asctime)s [%(levelname)s] %(message)s")
 logger = logging.getLogger(__name__)
 
-DEFAULT_PERSIST_DIR = os.getenv("CHROMA_PERSIST_DIR", "./chroma_db")
-DEFAULT_KB_DIR = os.getenv("KNOWLEDGE_BASE_DIR", "./knowledge_base")
+PROJECT_ROOT = Path(__file__).resolve().parent
+
+
+def resolve_persist_dir(persist_dir: Optional[str] = None) -> str:
+    """Returns a canonical absolute path for ChromaDB persistence."""
+    raw = persist_dir if persist_dir else os.getenv("CHROMA_PERSIST_DIR")
+    if raw:
+        return str(Path(raw).expanduser().resolve())
+    return str((PROJECT_ROOT / "chroma_db").resolve())
+
+
+def resolve_kb_dir(kb_dir: Optional[str] = None) -> str:
+    """Returns a canonical absolute path for the local knowledge base directory."""
+    raw = kb_dir if kb_dir else os.getenv("KNOWLEDGE_BASE_DIR")
+    if raw:
+        return str(Path(raw).expanduser().resolve())
+    return str((PROJECT_ROOT / "knowledge_base").resolve())
+
+
+DEFAULT_PERSIST_DIR = resolve_persist_dir()
+DEFAULT_KB_DIR = resolve_kb_dir()
 DEFAULT_EMBEDDING_MODEL = os.getenv(
     "EMBEDDING_MODEL_NAME",
     "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2",
@@ -36,6 +59,102 @@ COLLECTION_NAME = os.getenv(
     "CHROMA_COLLECTION_NAME",
     "formfix_government_docs_multilingual",
 )
+
+_LOCK_REGISTRY_GUARD = threading.Lock()
+_COLLECTION_LOCKS: Dict[tuple, threading.RLock] = {}
+_COLLECTION_LOCK_DEPTH: Dict[tuple, int] = {}
+
+
+def _get_thread_lock(key: tuple) -> threading.RLock:
+    with _LOCK_REGISTRY_GUARD:
+        lock = _COLLECTION_LOCKS.get(key)
+        if lock is None:
+            lock = threading.RLock()
+            _COLLECTION_LOCKS[key] = lock
+            _COLLECTION_LOCK_DEPTH[key] = 0
+        return lock
+
+
+@contextmanager
+def chroma_collection_lock(
+    persist_dir: Optional[str] = None,
+    collection_name: str = COLLECTION_NAME,
+    timeout: float = 120.0,
+    stale_seconds: float = 180.0,
+):
+    """
+    Re-entrant thread + cross-process file lock protecting a (persist_dir, collection_name) pair
+    against concurrent Chroma collection deletion/creation/upsert races.
+    """
+    canonical_dir = resolve_persist_dir(persist_dir)
+    Path(canonical_dir).mkdir(parents=True, exist_ok=True)
+    key = (canonical_dir, collection_name)
+    tlock = _get_thread_lock(key)
+
+    lock_dir = Path(canonical_dir) / ".locks"
+    lock_dir.mkdir(parents=True, exist_ok=True)
+    safe_name = re.sub(r"[^a-zA-Z0-9._-]", "_", collection_name)
+    lock_file = lock_dir / f"{safe_name}.lock"
+
+    tlock.acquire()
+    depth = _COLLECTION_LOCK_DEPTH.get(key, 0)
+    fd = None
+    try:
+        if depth == 0:
+            deadline = time.monotonic() + timeout
+            while True:
+                try:
+                    fd = os.open(str(lock_file), os.O_CREAT | os.O_EXCL | os.O_RDWR)
+                    os.write(fd, f"{os.getpid()}:{threading.get_ident()}".encode("ascii", errors="ignore"))
+                    break
+                except FileExistsError:
+                    try:
+                        age = time.time() - lock_file.stat().st_mtime
+                        if age > stale_seconds:
+                            lock_file.unlink(missing_ok=True)
+                            continue
+                    except OSError:
+                        pass
+                    if time.monotonic() >= deadline:
+                        raise TimeoutError(
+                            f"Timed out waiting for Chroma lock on '{collection_name}' at '{canonical_dir}'"
+                        )
+                    time.sleep(0.05)
+        _COLLECTION_LOCK_DEPTH[key] = depth + 1
+        yield canonical_dir
+    finally:
+        new_depth = max(0, _COLLECTION_LOCK_DEPTH.get(key, 1) - 1)
+        _COLLECTION_LOCK_DEPTH[key] = new_depth
+        if new_depth == 0 and fd is not None:
+            try:
+                os.close(fd)
+            except OSError:
+                pass
+            try:
+                lock_file.unlink(missing_ok=True)
+            except OSError:
+                pass
+        tlock.release()
+
+
+def get_persistent_chroma_client(persist_dir: Optional[str] = None):
+    """Returns a Chroma PersistentClient bound to the canonical absolute persist_dir."""
+    import chromadb
+
+    canonical_dir = resolve_persist_dir(persist_dir)
+    Path(canonical_dir).mkdir(parents=True, exist_ok=True)
+    return chromadb.PersistentClient(path=canonical_dir)
+
+
+def get_embedding_model_name(embedding_model=None) -> str:
+    """Returns the canonical name of the active embedding model."""
+    if embedding_model is None:
+        return (os.getenv("EMBEDDING_MODEL_NAME") or DEFAULT_EMBEDDING_MODEL).strip()
+    return str(
+        getattr(embedding_model, "model_name", None)
+        or os.getenv("EMBEDDING_MODEL_NAME")
+        or DEFAULT_EMBEDDING_MODEL
+    ).strip()
 
 
 class MultilingualSentenceTransformerWrapper:
@@ -90,6 +209,7 @@ def get_embedding_model(model_name: Optional[str] = None):
             class ChromaDefaultWrapper:
                 def __init__(self):
                     self.ef = embedding_functions.DefaultEmbeddingFunction()
+                    self.model_name = "all-MiniLM-L6-v2"
 
                 def embed_documents(self, texts: List[str]) -> List[List[float]]:
                     return self.ef(texts)
@@ -133,6 +253,7 @@ def get_embedding_model(model_name: Optional[str] = None):
     class ChromaDefaultWrapper:
         def __init__(self):
             self.ef = embedding_functions.DefaultEmbeddingFunction()
+            self.model_name = "all-MiniLM-L6-v2"
 
         def embed_documents(self, texts: List[str]) -> List[List[float]]:
             return self.ef(texts)
@@ -304,72 +425,161 @@ def split_documents(
     return chunks
 
 
-def build_vector_store(
-    chunks: List[Document],
-    persist_dir: str = DEFAULT_PERSIST_DIR,
+def get_or_create_vector_store(
+    persist_dir: Optional[str] = None,
     embedding_model=None,
     collection_name: str = COLLECTION_NAME,
 ) -> Chroma:
     """
-    Builds and persists a Chroma vector database from document chunks.
-    Configures cosine similarity metric to properly bound relevance scores in [0, 1].
+    Safely attaches to or creates a Chroma collection using the canonical persist path
+    and consistent cosine metric without invalidating existing collection UUIDs.
     """
-    if not chunks:
-        logger.warning("No chunks provided to build vector store.")
-        if embedding_model is None:
-            embedding_model = get_embedding_model()
-        return Chroma(
+    canonical_dir = resolve_persist_dir(persist_dir)
+    if embedding_model is None:
+        embedding_model = get_embedding_model()
+    client = get_persistent_chroma_client(canonical_dir)
+    client.get_or_create_collection(
+        name=collection_name,
+        metadata={"hnsw:space": "cosine"},
+    )
+    return Chroma(
+        client=client,
+        collection_name=collection_name,
+        embedding_function=embedding_model,
+        collection_metadata={"hnsw:space": "cosine"},
+        create_collection_if_not_exists=True,
+    )
+
+
+def build_vector_store(
+    chunks: List[Document],
+    persist_dir: Optional[str] = None,
+    embedding_model=None,
+    collection_name: str = COLLECTION_NAME,
+) -> Chroma:
+    """
+    Builds and persists a Chroma vector database from document chunks using deterministic IDs
+    and in-place lock-protected upsert so concurrent readers do not lose their collection handle.
+    """
+    canonical_dir = resolve_persist_dir(persist_dir)
+    if embedding_model is None:
+        embedding_model = get_embedding_model()
+
+    with chroma_collection_lock(canonical_dir, collection_name):
+        if not chunks:
+            logger.warning("No chunks provided to build vector store.")
+            return get_or_create_vector_store(
+                persist_dir=canonical_dir,
+                embedding_model=embedding_model,
+                collection_name=collection_name,
+            )
+
+        client = get_persistent_chroma_client(canonical_dir)
+        col = client.get_or_create_collection(
+            name=collection_name,
+            metadata={"hnsw:space": "cosine"},
+        )
+
+        target_ids: List[str] = []
+        seen_ids = set()
+        for idx, c in enumerate(chunks):
+            src = re.sub(r"[^a-zA-Z0-9._-]", "_", str(c.metadata.get("file_name") or c.metadata.get("source") or "doc"))
+            cidx = c.metadata.get("chunk_index", idx)
+            cid = f"{src}__chunk_{cidx}"
+            if cid in seen_ids:
+                cid = f"{src}__chunk_{cidx}_{idx}"
+            seen_ids.add(cid)
+            target_ids.append(cid)
+
+        logger.info(f"Indexing {len(chunks)} chunks into ChromaDB at '{canonical_dir}' with cosine metric...")
+        vector_store = Chroma(
+            client=client,
             collection_name=collection_name,
-            persist_directory=persist_dir,
             embedding_function=embedding_model,
             collection_metadata={"hnsw:space": "cosine"},
+            create_collection_if_not_exists=True,
+        )
+
+        try:
+            batch_size = 100
+            for start in range(0, len(chunks), batch_size):
+                vector_store.add_documents(
+                    documents=chunks[start : start + batch_size],
+                    ids=target_ids[start : start + batch_size],
+                )
+        except Exception as e:
+            logger.warning(f"In-place upsert hit '{e}'; recreating '{collection_name}' under lock...")
+            try:
+                client.delete_collection(name=collection_name)
+            except Exception:
+                pass
+            col = client.get_or_create_collection(
+                name=collection_name,
+                metadata={"hnsw:space": "cosine"},
+            )
+            vector_store = Chroma(
+                client=client,
+                collection_name=collection_name,
+                embedding_function=embedding_model,
+                collection_metadata={"hnsw:space": "cosine"},
+                create_collection_if_not_exists=True,
+            )
+            for start in range(0, len(chunks), 100):
+                vector_store.add_documents(
+                    documents=chunks[start : start + 100],
+                    ids=target_ids[start : start + 100],
+                )
+
+        # Prune stale IDs in-place if the source set shrank
+        try:
+            col = client.get_collection(name=collection_name)
+            existing_ids = set((col.get(include=[]) or {}).get("ids") or [])
+            stale_ids = list(existing_ids - set(target_ids))
+            if stale_ids:
+                col.delete(ids=stale_ids)
+        except Exception as prune_err:
+            logger.debug(f"Stale chunk cleanup skipped for '{collection_name}': {prune_err}")
+
+        logger.info("ChromaDB vector store successfully created and persisted.")
+        return vector_store
+
+
+def get_existing_vector_store(
+    persist_dir: Optional[str] = None,
+    embedding_model=None,
+    collection_name: str = COLLECTION_NAME,
+    create_if_missing: bool = False,
+) -> Optional[Chroma]:
+    """
+    Loads an existing persistent Chroma vector store if the target collection exists.
+    Optionally creates it safely via get_or_create when create_if_missing=True.
+    """
+    canonical_dir = resolve_persist_dir(persist_dir)
+    persist_path = Path(canonical_dir)
+    if not create_if_missing and (not persist_path.exists() or not any(persist_path.iterdir())):
+        return None
+
+    client = get_persistent_chroma_client(canonical_dir)
+    if not create_if_missing:
+        try:
+            client.get_collection(name=collection_name)
+        except Exception:
+            return None
+    else:
+        client.get_or_create_collection(
+            name=collection_name,
+            metadata={"hnsw:space": "cosine"},
         )
 
     if embedding_model is None:
         embedding_model = get_embedding_model()
 
-    # Clear existing collection if present to avoid duplicate chunk accumulation
-    try:
-        import chromadb
-        client = chromadb.PersistentClient(path=persist_dir)
-        try:
-            client.delete_collection(name=collection_name)
-        except Exception:
-            pass
-    except Exception:
-        pass
-
-    logger.info(f"Indexing {len(chunks)} chunks into ChromaDB at '{persist_dir}' with cosine metric...")
-    vector_store = Chroma.from_documents(
-        documents=chunks,
-        embedding=embedding_model,
-        persist_directory=persist_dir,
-        collection_name=collection_name,
-        collection_metadata={"hnsw:space": "cosine"},
-    )
-    logger.info("ChromaDB vector store successfully created and persisted.")
-    return vector_store
-
-
-def get_existing_vector_store(
-    persist_dir: str = DEFAULT_PERSIST_DIR,
-    embedding_model=None,
-    collection_name: str = COLLECTION_NAME,
-) -> Optional[Chroma]:
-    """
-    Loads an existing persistent Chroma vector store if it exists on disk.
-    """
-    persist_path = Path(persist_dir)
-    if not persist_path.exists() or not any(persist_path.iterdir()):
-        return None
-
-    if embedding_model is None:
-        embedding_model = get_embedding_model()
-
     return Chroma(
+        client=client,
         collection_name=collection_name,
-        persist_directory=persist_dir,
         embedding_function=embedding_model,
+        collection_metadata={"hnsw:space": "cosine"},
+        create_collection_if_not_exists=create_if_missing,
     )
 
 

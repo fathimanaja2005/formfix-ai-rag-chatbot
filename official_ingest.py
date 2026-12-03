@@ -23,21 +23,37 @@ from langchain_core.documents import Document
 from langchain_text_splitters import RecursiveCharacterTextSplitter
 from langchain_chroma import Chroma
 
+from chromadb.errors import NotFoundError
+
 from ingest import (
     DEFAULT_PERSIST_DIR,
+    PROJECT_ROOT,
+    resolve_persist_dir,
+    chroma_collection_lock,
+    get_persistent_chroma_client,
     get_embedding_model,
+    get_embedding_model_name,
     extract_section_title,
     load_single_document,
 )
 
 logger = logging.getLogger(__name__)
 
-OFFICIAL_KB_DIR = os.getenv("OFFICIAL_KB_DIR", "./official_kb")
-OFFICIAL_SOURCES_DIR = str(Path(OFFICIAL_KB_DIR) / "sources")
-OFFICIAL_MANUAL_DIR = str(Path(OFFICIAL_KB_DIR) / "manual_uploads")
-REGISTRY_PATH = str(Path(OFFICIAL_KB_DIR) / "source_registry.json")
-TAXONOMY_PATH = str(Path(OFFICIAL_KB_DIR) / "taxonomy.json")
-CATALOG_PATH = str(Path(OFFICIAL_KB_DIR) / "services_catalog.json")
+
+def resolve_official_kb_dir(kb_dir: Optional[str] = None) -> str:
+    """Returns a canonical absolute path for official_kb directory."""
+    raw = kb_dir if kb_dir else os.getenv("OFFICIAL_KB_DIR")
+    if raw:
+        return str(Path(raw).expanduser().resolve())
+    return str((PROJECT_ROOT / "official_kb").resolve())
+
+
+OFFICIAL_KB_DIR = resolve_official_kb_dir()
+OFFICIAL_SOURCES_DIR = str((Path(OFFICIAL_KB_DIR) / "sources").resolve())
+OFFICIAL_MANUAL_DIR = str((Path(OFFICIAL_KB_DIR) / "manual_uploads").resolve())
+REGISTRY_PATH = str((Path(OFFICIAL_KB_DIR) / "source_registry.json").resolve())
+TAXONOMY_PATH = str((Path(OFFICIAL_KB_DIR) / "taxonomy.json").resolve())
+CATALOG_PATH = str((Path(OFFICIAL_KB_DIR) / "services_catalog.json").resolve())
 
 OFFICIAL_COLLECTION_NAME = os.getenv(
     "OFFICIAL_CHROMA_COLLECTION_NAME",
@@ -452,41 +468,229 @@ def _chunk_official_source_payload(payload: Dict[str, Any], chunk_size: int = 75
     return unique_chunks
 
 
+def _manifest_path(persist_dir: str, collection_name: str) -> Path:
+    canonical_dir = resolve_persist_dir(persist_dir)
+    safe_col = re.sub(r"[^a-zA-Z0-9._-]", "_", collection_name)
+    return Path(canonical_dir) / f".formfix_manifest_{safe_col}.json"
+
+
+def _read_manifest(path: Path) -> Dict[str, Any]:
+    if not path.exists():
+        return {}
+    try:
+        with open(path, "r", encoding="utf-8") as f:
+            data = json.load(f)
+            return data if isinstance(data, dict) else {}
+    except Exception:
+        return {}
+
+
+def _write_manifest_atomic(path: Path, data: Dict[str, Any]) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    tmp_path = path.with_suffix(f".tmp.{os.getpid()}")
+    with open(tmp_path, "w", encoding="utf-8") as f:
+        json.dump(data, f, indent=2, ensure_ascii=False)
+    os.replace(tmp_path, path)
+
+
+def compute_bundled_sources_fingerprint(
+    sources_dir: Optional[str] = None,
+    embedding_model=None,
+    collection_name: str = OFFICIAL_COLLECTION_NAME,
+) -> Tuple[str, List[Path], List[Dict[str, str]]]:
+    """Computes a deterministic content-version hash over all bundled official source JSONs."""
+    sdir = Path(sources_dir).expanduser().resolve() if sources_dir else Path(OFFICIAL_SOURCES_DIR)
+    if not sdir.exists():
+        return "", [], []
+
+    json_files = sorted(sdir.glob("*.json"))
+    files_meta: List[Dict[str, str]] = []
+    for jf in json_files:
+        file_bytes = jf.read_bytes()
+        fhash = hashlib.sha256(file_bytes).hexdigest()
+        files_meta.append({"file": jf.name, "sha256": fhash})
+
+    model_name = get_embedding_model_name(embedding_model)
+    canonical = json.dumps(
+        {
+            "schema_version": 2,
+            "collection_name": collection_name,
+            "embedding_model": model_name,
+            "files": files_meta,
+        },
+        sort_keys=True,
+    )
+    return compute_sha256(canonical), json_files, files_meta
+
+
+def _build_deterministic_chunks_and_ids(json_files: List[Path]) -> Tuple[List[Document], List[str]]:
+    """Loads bundled source payloads and builds deduplicated chunks with deterministic IDs."""
+    all_chunks: List[Document] = []
+    all_ids: List[str] = []
+    seen_ids = set()
+
+    for jf in json_files:
+        with open(jf, "r", encoding="utf-8") as f:
+            payload = json.load(f)
+        chunks = _chunk_official_source_payload(payload)
+        fallback_sid = jf.stem
+        for chunk in chunks:
+            sid = re.sub(
+                r"[^a-zA-Z0-9._-]",
+                "_",
+                str(chunk.metadata.get("source_id") or fallback_sid),
+            )
+            cidx = chunk.metadata.get("chunk_index", len(all_chunks))
+            cid = f"{sid}__chunk_{cidx}"
+            if cid in seen_ids:
+                suffix = 1
+                while f"{cid}__{suffix}" in seen_ids:
+                    suffix += 1
+                cid = f"{cid}__{suffix}"
+            seen_ids.add(cid)
+            chunk.metadata["chunk_uid"] = cid
+            all_chunks.append(chunk)
+            all_ids.append(cid)
+
+    return all_chunks, all_ids
+
+
+def _write_official_manifest_snapshot(
+    persist_dir: str,
+    collection_name: str,
+    collection_id: str,
+    chunk_count: int,
+    sources_dir: Optional[str] = None,
+    embedding_model=None,
+) -> None:
+    content_version, json_files, _ = compute_bundled_sources_fingerprint(
+        sources_dir=sources_dir,
+        embedding_model=embedding_model,
+        collection_name=collection_name,
+    )
+    if not content_version:
+        return
+    _write_manifest_atomic(
+        _manifest_path(persist_dir, collection_name),
+        {
+            "schema_version": 2,
+            "collection_name": collection_name,
+            "collection_id": str(collection_id),
+            "embedding_model": get_embedding_model_name(embedding_model),
+            "content_version": content_version,
+            "source_count": len(json_files),
+            "chunk_count": int(chunk_count),
+            "updated_at": _now_iso(),
+        },
+    )
+
+
+def _is_official_index_current(
+    persist_dir: str,
+    collection_name: str,
+    content_version: str,
+    embedding_model=None,
+) -> Tuple[bool, int]:
+    """
+    Checks under lock whether Chroma already holds an up-to-date, non-empty collection
+    matching the bundled content_version, embedding model, and recorded collection UUID.
+    """
+    if not content_version:
+        return False, 0
+
+    canonical_dir = resolve_persist_dir(persist_dir)
+    manifest = _read_manifest(_manifest_path(canonical_dir, collection_name))
+    if not manifest:
+        return False, 0
+
+    if manifest.get("content_version") != content_version:
+        return False, 0
+    if manifest.get("embedding_model") != get_embedding_model_name(embedding_model):
+        return False, 0
+
+    expected_count = int(manifest.get("chunk_count") or 0)
+    if expected_count <= 0:
+        return False, 0
+
+    try:
+        client = get_persistent_chroma_client(canonical_dir)
+        col = client.get_collection(name=collection_name)
+        actual_count = int(col.count())
+        if actual_count <= 0 or actual_count != expected_count:
+            return False, actual_count
+        if manifest.get("collection_id") and str(col.id) != str(manifest.get("collection_id")):
+            return False, actual_count
+        return True, actual_count
+    except Exception:
+        return False, 0
+
+
 def upsert_source_chunks_in_chroma(
     source_id: str,
     chunks: List[Document],
-    persist_dir: str = DEFAULT_PERSIST_DIR,
+    persist_dir: Optional[str] = None,
     embedding_model=None,
     collection_name: str = OFFICIAL_COLLECTION_NAME,
 ) -> int:
     """
-    Incrementally updates chunks for a single source_id in ChromaDB without rebuilding the entire database.
+    Incrementally updates chunks for a single source_id in ChromaDB without rebuilding
+    or deleting the collection (preserving UUID handles for concurrent readers).
     """
+    canonical_dir = resolve_persist_dir(persist_dir)
     if embedding_model is None:
         embedding_model = get_embedding_model()
 
-    vector_store = Chroma(
-        collection_name=collection_name,
-        persist_directory=persist_dir,
-        embedding_function=embedding_model,
-        collection_metadata={"hnsw:space": "cosine"},
-    )
+    with chroma_collection_lock(canonical_dir, collection_name):
+        client = get_persistent_chroma_client(canonical_dir)
+        col = client.get_or_create_collection(
+            name=collection_name,
+            metadata={"hnsw:space": "cosine"},
+        )
+        vector_store = Chroma(
+            client=client,
+            collection_name=collection_name,
+            embedding_function=embedding_model,
+            collection_metadata={"hnsw:space": "cosine"},
+            create_collection_if_not_exists=True,
+        )
 
-    # Delete existing chunks belonging only to this source_id
-    try:
-        existing = vector_store.get(where={"source_id": source_id})
-        existing_ids = existing.get("ids") or []
-        if existing_ids:
-            vector_store.delete(ids=existing_ids)
-            logger.info(f"Removed {len(existing_ids)} prior chunks for source_id='{source_id}'")
-    except Exception as e:
-        logger.warning(f"Cleanup check for '{source_id}' returned: {e}")
+        safe_sid = re.sub(r"[^a-zA-Z0-9._-]", "_", source_id)
+        new_ids = [f"{safe_sid}__chunk_{c.metadata['chunk_index']}" for c in chunks]
+        new_id_set = set(new_ids)
 
-    if chunks:
-        ids = [f"{source_id}__chunk_{c.metadata['chunk_index']}" for c in chunks]
-        vector_store.add_documents(documents=chunks, ids=ids)
-        logger.info(f"Incrementally indexed {len(chunks)} chunks for '{source_id}' into '{collection_name}'")
-    return len(chunks)
+        if chunks:
+            batch_size = 100
+            for start in range(0, len(chunks), batch_size):
+                vector_store.add_documents(
+                    documents=chunks[start : start + batch_size],
+                    ids=new_ids[start : start + batch_size],
+                )
+            logger.info(f"Incrementally indexed {len(chunks)} chunks for '{source_id}' into '{collection_name}'")
+
+        # Prune obsolete chunk IDs for this source_id after upsert completes
+        try:
+            existing = vector_store.get(where={"source_id": source_id})
+            existing_ids = existing.get("ids") or []
+            obsolete_ids = [eid for eid in existing_ids if eid not in new_id_set]
+            if obsolete_ids:
+                vector_store.delete(ids=obsolete_ids)
+                logger.info(f"Removed {len(obsolete_ids)} obsolete chunks for source_id='{source_id}'")
+        except Exception as e:
+            logger.warning(f"Cleanup check for '{source_id}' returned: {e}")
+
+        try:
+            col = client.get_collection(name=collection_name)
+            _write_official_manifest_snapshot(
+                persist_dir=canonical_dir,
+                collection_name=collection_name,
+                collection_id=str(col.id),
+                chunk_count=col.count(),
+                embedding_model=embedding_model,
+            )
+        except Exception as manifest_err:
+            logger.debug(f"Manifest snapshot skipped after incremental upsert: {manifest_err}")
+
+        return len(chunks)
 
 
 def sync_official_sources(
@@ -694,84 +898,183 @@ def flag_stale_sources(max_age_days: int = STALE_THRESHOLD_DAYS) -> List[str]:
 
 
 def rebuild_official_index_from_bundled_sources(
-    persist_dir: str = DEFAULT_PERSIST_DIR,
+    persist_dir: Optional[str] = None,
     embedding_model=None,
     collection_name: str = OFFICIAL_COLLECTION_NAME,
+    sources_dir: Optional[str] = None,
+    force_rebuild: bool = False,
 ) -> Tuple[int, int]:
     """
-    Streamlit Cloud compatible index builder:
-    Rebuilds the official Chroma collection strictly from bundled JSON files in official_kb/sources/
-    without performing live web scraping.
+    Streamlit Cloud compatible, concurrency-safe index builder:
+    Rebuilds or updates the official Chroma collection strictly from bundled JSON files
+    using deterministic document IDs, version manifest checking, and in-place upsert
+    without deleting active collections out from under concurrent readers/writers.
     """
-    sources_dir = Path(OFFICIAL_SOURCES_DIR)
-    if not sources_dir.exists():
-        return 0, 0
-
-    json_files = sorted(sources_dir.glob("*.json"))
-    if not json_files:
-        return 0, 0
-
-    all_chunks: List[Document] = []
-    for jf in json_files:
-        with open(jf, "r", encoding="utf-8") as f:
-            payload = json.load(f)
-        all_chunks.extend(_chunk_official_source_payload(payload))
-
+    canonical_dir = resolve_persist_dir(persist_dir)
+    resolved_sources_dir = (
+        str(Path(sources_dir).expanduser().resolve())
+        if sources_dir
+        else OFFICIAL_SOURCES_DIR
+    )
     if embedding_model is None:
         embedding_model = get_embedding_model()
 
-    try:
-        import chromadb
-        client = chromadb.PersistentClient(path=persist_dir)
-        try:
-            client.delete_collection(name=collection_name)
-        except Exception:
-            pass
-    except Exception:
-        pass
+    with chroma_collection_lock(canonical_dir, collection_name):
+        content_version, json_files, _ = compute_bundled_sources_fingerprint(
+            sources_dir=resolved_sources_dir,
+            embedding_model=embedding_model,
+            collection_name=collection_name,
+        )
+        if not json_files:
+            return 0, 0
 
-    vector_store = Chroma.from_documents(
-        documents=all_chunks,
-        embedding=embedding_model,
-        persist_directory=persist_dir,
-        collection_name=collection_name,
-        collection_metadata={"hnsw:space": "cosine"},
-    )
-    _ = vector_store
-    logger.info(f"Rebuilt '{collection_name}' from {len(json_files)} bundled official sources ({len(all_chunks)} chunks).")
-    return len(json_files), len(all_chunks)
+        if not force_rebuild:
+            up_to_date, current_count = _is_official_index_current(
+                persist_dir=canonical_dir,
+                collection_name=collection_name,
+                content_version=content_version,
+                embedding_model=embedding_model,
+            )
+            if up_to_date:
+                logger.info(
+                    f"Collection '{collection_name}' is already up to date "
+                    f"(version {content_version[:10]}, {current_count} chunks); skipping rebuild."
+                )
+                return len(json_files), current_count
+
+        all_chunks, all_ids = _build_deterministic_chunks_and_ids(json_files)
+        if not all_chunks:
+            return len(json_files), 0
+
+        client = get_persistent_chroma_client(canonical_dir)
+        col = client.get_or_create_collection(
+            name=collection_name,
+            metadata={"hnsw:space": "cosine"},
+        )
+        vector_store = Chroma(
+            client=client,
+            collection_name=collection_name,
+            embedding_function=embedding_model,
+            collection_metadata={"hnsw:space": "cosine"},
+            create_collection_if_not_exists=True,
+        )
+
+        batch_size = 100
+        try:
+            for start in range(0, len(all_chunks), batch_size):
+                vector_store.add_documents(
+                    documents=all_chunks[start : start + batch_size],
+                    ids=all_ids[start : start + batch_size],
+                )
+        except Exception as err:
+            err_msg = str(err).lower()
+            is_dim_error = "dimension" in err_msg
+            is_not_found = isinstance(err, NotFoundError) or "does not exist" in err_msg
+            logger.warning(
+                f"Official index upsert encountered '{err}'; attempting safe recovery under lock..."
+            )
+            if is_dim_error:
+                try:
+                    client.delete_collection(name=collection_name)
+                except Exception:
+                    pass
+            elif is_not_found:
+                pass
+            col = client.get_or_create_collection(
+                name=collection_name,
+                metadata={"hnsw:space": "cosine"},
+            )
+            vector_store = Chroma(
+                client=client,
+                collection_name=collection_name,
+                embedding_function=embedding_model,
+                collection_metadata={"hnsw:space": "cosine"},
+                create_collection_if_not_exists=True,
+            )
+            for start in range(0, len(all_chunks), batch_size):
+                vector_store.add_documents(
+                    documents=all_chunks[start : start + batch_size],
+                    ids=all_ids[start : start + batch_size],
+                )
+
+        # Prune any stale IDs from earlier versions without dropping the collection UUID
+        col = client.get_collection(name=collection_name)
+        target_id_set = set(all_ids)
+        try:
+            existing_ids = set((col.get(include=[]) or {}).get("ids") or [])
+            stale_ids = list(existing_ids - target_id_set)
+            if stale_ids:
+                for start in range(0, len(stale_ids), batch_size):
+                    col.delete(ids=stale_ids[start : start + batch_size])
+                logger.info(f"Pruned {len(stale_ids)} stale chunk IDs from '{collection_name}'.")
+        except Exception as prune_err:
+            logger.warning(f"Stale ID pruning warning on '{collection_name}': {prune_err}")
+
+        final_count = col.count()
+        _write_official_manifest_snapshot(
+            persist_dir=canonical_dir,
+            collection_name=collection_name,
+            collection_id=str(col.id),
+            chunk_count=final_count,
+            sources_dir=resolved_sources_dir,
+            embedding_model=embedding_model,
+        )
+        logger.info(
+            f"Indexed '{collection_name}' cleanly from {len(json_files)} bundled official sources "
+            f"({final_count} chunks, collection_id={col.id}, version={content_version[:10]})."
+        )
+        return len(json_files), final_count
 
 
 def bootstrap_official_index_if_needed(
-    persist_dir: str = DEFAULT_PERSIST_DIR,
+    persist_dir: Optional[str] = None,
     embedding_model=None,
     collection_name: str = OFFICIAL_COLLECTION_NAME,
+    sources_dir: Optional[str] = None,
+    force_rebuild: bool = False,
 ) -> bool:
     """
-    Checks if the official Chroma collection already has indexed documents.
-    Only rebuilds from bundled official_kb/sources/*.json if missing or empty
-    (prevents expensive indexing on every Streamlit page load).
-    Returns True if bootstrap ran, False if already populated.
+    Concurrency-safe official index bootstrapper:
+    Acquires a re-entrant thread + file lock so simultaneous Streamlit sessions or
+    health-check probes never trigger overlapping rebuilds or delete_collection races.
+    Returns True if indexing/recovery ran, False if collection & manifest were already valid.
     """
-    try:
-        import chromadb
-        Path(persist_dir).mkdir(parents=True, exist_ok=True)
-        client = chromadb.PersistentClient(path=persist_dir)
-        try:
-            col = client.get_collection(name=collection_name)
-            if col.count() > 0:
-                return False
-        except Exception:
-            pass
-    except Exception as e:
-        logger.warning(f"Chroma collection check failed: {e}")
-
-    docs_count, chunks_count = rebuild_official_index_from_bundled_sources(
-        persist_dir=persist_dir,
-        embedding_model=embedding_model,
-        collection_name=collection_name,
+    canonical_dir = resolve_persist_dir(persist_dir)
+    resolved_sources_dir = (
+        str(Path(sources_dir).expanduser().resolve())
+        if sources_dir
+        else OFFICIAL_SOURCES_DIR
     )
-    return chunks_count > 0
+    if embedding_model is None:
+        embedding_model = get_embedding_model()
+
+    with chroma_collection_lock(canonical_dir, collection_name):
+        content_version, json_files, _ = compute_bundled_sources_fingerprint(
+            sources_dir=resolved_sources_dir,
+            embedding_model=embedding_model,
+            collection_name=collection_name,
+        )
+        if not json_files:
+            return False
+
+        if not force_rebuild:
+            up_to_date, _ = _is_official_index_current(
+                persist_dir=canonical_dir,
+                collection_name=collection_name,
+                content_version=content_version,
+                embedding_model=embedding_model,
+            )
+            if up_to_date:
+                return False
+
+        _, chunks_count = rebuild_official_index_from_bundled_sources(
+            persist_dir=canonical_dir,
+            embedding_model=embedding_model,
+            collection_name=collection_name,
+            sources_dir=resolved_sources_dir,
+            force_rebuild=force_rebuild,
+        )
+        return chunks_count > 0
 
 
 if __name__ == "__main__":
