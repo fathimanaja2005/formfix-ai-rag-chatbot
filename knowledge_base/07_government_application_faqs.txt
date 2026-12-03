@@ -1,0 +1,37 @@
+# GENERAL GOVERNMENT APPLICATION FAQS & CITIZEN GUIDELINES (SAMPLE)
+[FICTIONAL SAMPLE — NOT OFFICIAL GOVERNMENT GUIDANCE]
+[ഡമ്മി മാതൃക — ഔദ്യോഗിക സർക്കാർ മാർഗ്ഗനിർദ്ദേശമല്ല]
+
+## 1. Overview / അവലോകനം
+This master reference document addresses common procedural questions encountered across various Indian citizen services and state/central e-governance portals.
+ശ്രദ്ധിക്കുക: ഇത് പൊതുവായ വിവരങ്ങൾക്കായുള്ള സാങ്കൽപ്പിക മാതൃകയാണ്.
+
+## 2. Common Document Requirements & Standards / പൊതുവായ രേഖാ മാനദണ്ഡങ്ങൾ
+1. Digital File Formats:
+   - Most portals accept PDF for certificates and JPEG/PNG for photographs and signatures.
+   - Typical file size limitations: 100 KB to 500 KB per uploaded attachment.
+2. Self-Attestation (സ്വയം സാക്ഷ്യപ്പെടുത്തൽ):
+   - Unless gazetted officer attestation is explicitly demanded, self-attestation is standard. Sign each photocopy with the date and label "Self-attested".
+3. Name Mismatch Resolution:
+   - If applicant's name differs between Aadhaar, 10th certificate, or Voter ID (e.g. initials vs expanded name), a one-and-the-same certificate or notarized affidavit is commonly requested.
+
+## 3. General Application Workflows & Portal Etiquette / പോർട്ടൽ നടപടികൾ
+- Single Sign-On (SSO): Citizen logins are commonly mapped to mobile number and Aadhaar OTP verification.
+- Tracking Acknowledgement: Always save the Application Reference Number (ARN) or Acknowledgement Slip upon submission.
+- SMS & Email Updates: Official communications are dispatched via SMS alerts and registered email IDs.
+
+## 4. Key Frequently Asked Questions (FAQs) / പതിവായി ചോദിക്കുന്ന ചോദ്യങ്ങൾ
+Q1: എനിക്ക് ആധാർ കാർഡിൽ തെറ്റായ വിവരങ്ങളാണുള്ളതെങ്കിൽ എന്തു ചെയ്യണം? (What should I do if details in Aadhaar are incorrect?)
+A1: You should visit an authorized Aadhaar Enrolment / Seva Kendra or use the UIDAI Self-Service Update Portal (SSUP) to update name, address, or date of birth with relevant supporting documents before submitting final government applications.
+
+Q2: ഡിജിറ്റൽ ഒപ്പുള്ള സർട്ടിഫിക്കറ്റുകളിൽ റവന്യൂ ഓഫീസറുടെ നേരിട്ടുള്ള ഒപ്പ് ആവശ്യമോ? (Do digitally signed e-certificates require physical signature?)
+A2: No. Digitally signed certificates featuring a valid digital signature certificate (DSC) or QR code/barcode are legally self-contained and do not require physical ink signatures or office seals.
+
+Q3: അപേക്ഷയുടെ സ്ഥിതി (Status) എങ്ങനെ പരിശോധിക്കാം? (How to track application status?)
+A3: Visit the specific service portal (e-District, Sarathi, or Passport Seva), navigate to the "Track Application" section, enter your Application Reference Number (ARN), and view the current approval stage.
+
+Q4: What should an applicant do if payment fails but money was deducted?
+A4: Wait 24 to 48 hours for automated bank reconciliation before attempting a duplicate payment. You can also raise a transaction grievance on the portal's payment helpdesk using the bank transaction reference number.
+
+Q5: Are documents issued on DigiLocker legally accepted across government departments?
+A5: Yes. According to Information Technology Rules, documents pushed into a citizen's DigiLocker by official issuers have full legal validity equivalent to original physical certificates.

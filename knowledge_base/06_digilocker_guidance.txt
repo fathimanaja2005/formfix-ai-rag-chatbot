@@ -1,0 +1,40 @@
+# DIGILOCKER GUIDANCE & DOCUMENT INTEGRATION (SAMPLE)
+[FICTIONAL SAMPLE — NOT OFFICIAL GOVERNMENT GUIDANCE]
+[ഡമ്മി മാതൃക — ഔദ്യോഗിക സർക്കാർ മാർഗ്ഗനിർദ്ദേശമല്ല]
+
+## 1. What is DigiLocker? / എന്താണ് ഡിജിലോക്കർ?
+DigiLocker (ഡിജിലോക്കർ) is a flagship digital document wallet platform enabling citizens to access authentic digital copies of issued documents directly from original issuing repositories (such as CBSE, Transport Authorities, UIDAI, Revenue Departments, and Universities).
+ശ്രദ്ധിക്കുക: ഇത് ഒരു സാങ്കൽപ്പിക മാതൃകാ വിവര രേഖയാണ്.
+
+## 2. Benefits for Government Application Workflows
+- Legally Valid: Under Rule 9A of the Information Technology (Preservation and Retention of Information by Intermediaries Providing Digital Locker Facilities) Rules, issued digital documents via DigiLocker are treated at par with original physical paper documents.
+- Paperless & Contactless: Eliminates the requirement to carry or submit physical certified copies.
+- Real-time Verification: Government officers can instantly verify document authenticity via cryptographic digital signatures.
+
+## 3. Documents Available in DigiLocker / ലഭ്യമായ പ്രധാന രേഖകൾ
+1. Aadhaar Card (യുഐഡിഎഐ ആധാർ).
+2. Driving Licence & Vehicle Registration Certificate (RC Book) from MoRTH.
+3. Class X & XII Board Marksheets and Migration Certificates.
+4. PAN Card Verification Record (from Income Tax Department).
+5. State Revenue Certificates (Caste, Income, Domicile / Nativity where integrated).
+6. COVID-19 / Health vaccination records.
+
+## 4. How to Register and Link Documents / എങ്ങനെ അക്കൗണ്ട് തുറക്കാം?
+1. Registration with Mobile:
+   - Visit DigiLocker portal or download official mobile app.
+   - Enter full legal name as per Aadhaar, date of birth, mobile number, and set a 6-digit security PIN.
+2. Aadhaar Authentication:
+   - Enter 12-digit Aadhaar number to link the account. Enter the OTP received on the Aadhaar-registered mobile number.
+3. Fetching Issued Documents:
+   - Go to "Search Documents". Select the issuing authority (e.g., State Transport Department or School Board).
+   - Enter reference parameters (e.g., Roll number, Driving licence number, or Registration number).
+   - The verified document is fetched directly from the issuer's database into the "Issued Documents" section.
+4. Using Uploaded "Drive" Documents:
+   - Citizens can also upload self-scanned supporting documents (up to specified file size limits) in PDF/JPG format for cloud storage.
+
+## 5. FAQs / പതിവായി ചോദിക്കുന്ന ചോദ്യങ്ങൾ
+Q1: DigiLocker-ലെ ഡ്രൈവിംഗ് ലൈസൻസ് ട്രാഫിക് പോലീസ് പരിശോധനയ്ക്ക് സ്വീകരിക്കുമോ? (Is DL on DigiLocker accepted by traffic police?)
+A1: Yes, issued digital documents stored in DigiLocker or mParivahan are officially recognized and acceptable by traffic authorities for physical verification purposes.
+
+Q2: What is the difference between "Issued Documents" and "Uploaded Documents"?
+A2: "Issued Documents" are cryptographically pulled directly from verified institutional databases and hold legal parity with originals. "Uploaded Documents" are personal scans uploaded by the citizen and require independent verification.

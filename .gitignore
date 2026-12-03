@@ -1,0 +1,28 @@
+# Virtual Environment
+.venv/
+venv/
+ENV/
+env/
+
+# Python cache
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.pytest_cache/
+
+# Chroma vector database persistence
+chroma_db/
+*.sqlite3
+
+# Environment and sensitive keys
+.env
+.env.local
+
+# Streamlit config / cache
+.streamlit/
+*.log
+
+# OS generated files
+.DS_Store
+Thumbs.db

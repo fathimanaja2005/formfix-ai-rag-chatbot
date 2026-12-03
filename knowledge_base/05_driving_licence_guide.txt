@@ -1,0 +1,46 @@
+# DRIVING LICENCE APPLICATION & SARATHI WORKFLOW GUIDE (SAMPLE)
+[FICTIONAL SAMPLE — NOT OFFICIAL GOVERNMENT GUIDANCE]
+[ഡമ്മി മാതൃക — ഔദ്യോഗിക സർക്കാർ മാർഗ്ഗനിർദ്ദേശമല്ല]
+
+## 1. Overview / അവലോകനം
+This sample document illustrates the multi-stage process for obtaining a Learner's Licence (LL) and Permanent Driving Licence (DL) (ഡ്രൈവിംഗ് ലൈസൻസ് അപേക്ഷ) managed via the transport department portal (sample Sarathi flow).
+ശ്രദ്ധിക്കുക: ഇത് പഠനാവശ്യത്തിനായുള്ള ഒരു സാങ്കൽപ്പിക മാതൃകയാണ്.
+
+## 2. Stages of Obtaining a Driving Licence
+Stage 1: Application for Learner's Licence (LL / ലേണേഴ്സ് ലൈസൻസ്)
+Stage 2: Mandatory waiting / practice period (typically a minimum period of 30 days sample duration)
+Stage 3: Application for Permanent Driving Licence (DL) & Practical Driving Test
+
+## 3. Required Document Checklist / ആവശ്യമായ രേഖകൾ
+1. Proof of Age & Date of Birth:
+   - Birth Certificate, School Certificate / SSLC, or Passport.
+2. Proof of Current Address:
+   - Aadhaar Card, Voter ID, Ration Card, or Passport.
+3. Medical Certificate (Form 1A):
+   - Signed and sealed by a registered government medical practitioner (mandatory for applicants above 40 years or commercial transport vehicle category).
+4. Physical Fitness Declaration (Self-declaration Form 1).
+5. Existing Learner's Licence details (when applying for permanent licence).
+6. Driving School Training Certificate (Form 5) if applying for transport/commercial categories.
+
+## 4. Step-by-Step Procedure / ഘട്ടം ഘട്ടമായുള്ള നടപടിക്രമങ്ങൾ
+1. LL Application & Slot Booking:
+   - Select state and Regional Transport Office (RTO) on the Sarathi portal.
+   - Complete Form 2 online and upload scanned proof of age, address, and Form 1 / 1A.
+   - Schedule slot for online learner computer-based traffic signs and road safety test.
+2. Passing Learner's Test:
+   - Complete the multiple-choice computer test on traffic signs, road ethics, and motor vehicle rules.
+   - Download the Learner's Licence upon passing.
+3. DL Application & Driving Skill Test:
+   - After completing the mandatory training interval, login and book a driving test slot.
+   - Attend test ground with the designated class of vehicle (two-wheeler, four-wheeler LMV).
+   - Perform ground test ("H" track or "8" track) and road driving test under Motor Vehicle Inspector (MVI) supervision.
+4. Approval and Smart Card Dispatch:
+   - MVI enters test results into portal.
+   - Smart card licence is printed and mailed or issued as a verifiable digital card.
+
+## 5. FAQs / പതിവായി ചോദിക്കുന്ന ചോദ്യങ്ങൾ
+Q1: ലേണേഴ്സ് ലൈസൻസിന്റെ കാലാവധി എത്രയാണ്? (What is the validity period of a Learner's Licence?)
+A1: In this illustrative sample framework, a Learner's Licence is valid for six months from the date of issuance. The applicant can apply for the permanent licence test after 30 days of holding the LL.
+
+Q2: Can I drive alone with a Learner's Licence?
+A2: No. An LL holder must always be accompanied by an instructor or person holding a valid permanent driving licence, and the vehicle must display "L" plates at front and rear.

@@ -1,0 +1,38 @@
+# KERALA CASTE CERTIFICATE APPLICATION GUIDE (SAMPLE)
+[FICTIONAL SAMPLE — NOT OFFICIAL GOVERNMENT GUIDANCE]
+[ഡമ്മി മാതൃക — ഔദ്യോഗിക സർക്കാർ മാർഗ്ഗനിർദ്ദേശമല്ല]
+
+## 1. Overview / അവലോകനം
+A Caste Certificate (ജാതി സർട്ടിഫിക്കറ്റ് - Jathi Certificate) or Community Certificate is an official statement confirming that a citizen belongs to a specified caste, tribe, or community under state listings. In this sample scenario, it serves educational admissions, state employment quotas, and government welfare benefits.
+ശ്രദ്ധിക്കുക: ഇത് ഒരു സാങ്കൽപ്പിക മാതൃകാ വിവര രേഖ മാത്രമാണ്.
+
+## 2. Eligibility Criteria (Illustrative Model)
+- Applicant must belong to the declared community recognized under scheduled or backward class schedules.
+- Applicant or their parents must be permanent domiciles of the jurisdiction.
+- For non-creamy layer requirements, an accompanying income verification is required separately.
+
+## 3. Required Document Checklist / ആവശ്യമായ രേഖകൾ
+1. Proof of Community / Caste:
+   - SSLC / School Leaving Certificate of the applicant showing recorded caste/religion (എസ്.എസ്.എൽ.സി ബുക്ക്).
+   - School records, caste certificate, or SSLC book of parents (father or mother).
+2. Proof of Identity & Address:
+   - Aadhaar Card, Voter Identity Card, or Ration Card (ആധാർ കാർഡ് / റേഷൻ കാർഡ്).
+3. Family Genealogy / Relationship Proof:
+   - Ration card showing parental relations or birth certificate.
+4. Passport photograph of the applicant.
+5. In specific community cases: Verification certificate from registered community organizations or local body ward member.
+
+## 4. Step-by-Step Application Procedure / അപേക്ഷാ നടപടിക്രമങ്ങൾ
+1. Account Sign-in: Access the designated citizen portal (e-District sample workflow).
+2. Service Selection: Choose "Caste / Community Certificate" (ജാതി സർട്ടിഫിക്കറ്റ്).
+3. Entry of Details: Fill in applicant's full name, parents' details, community, sub-caste, and purpose of application.
+4. Uploading Evidence: Upload scanned SSLC certificate, parental caste proof, and Aadhaar card.
+5. Revenue Inquiry: The file reaches the Village Officer who conducts inquiry into local family records and community heritage.
+6. Tahsildar Approval: The Tahsildar reviews the inquiry report and grants the digitally signed caste certificate.
+
+## 5. FAQs / പതിവായി ചോദിക്കുന്ന ചോദ്യങ്ങൾ
+Q1: സ്കൂൾ സർട്ടിഫിക്കറ്റിൽ ജാതി രേഖപ്പെടുത്തിയിട്ടില്ലെങ്കിൽ എന്ത് ചെയ്യും? (What if caste is not recorded in school certificate?)
+A1: If the applicant's school record lacks caste mention, the parents' school records, ancestral revenue records, or an inquiry by the Village Officer with local community elders may be accepted as supplementary proof.
+
+Q2: Does a Caste Certificate expire?
+A2: In this fictional sample, standard caste certificates remain valid indefinitely for community recognition, whereas Non-Creamy Layer (NCL) certificates require periodic annual re-certification.

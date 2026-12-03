@@ -1,0 +1,50 @@
+# INDIAN PASSPORT APPLICATION GUIDE (SAMPLE)
+[FICTIONAL SAMPLE — NOT OFFICIAL GOVERNMENT GUIDANCE]
+[ഡമ്മി മാതൃക — ഔദ്യോഗിക സർക്കാർ മാർഗ്ഗനിർദ്ദേശമല്ല]
+
+## 1. Overview / അവലോകനം
+This sample guide describes the standard operational workflow for applying for an ordinary Indian Citizen Passport (പാസ്പോർട്ട് അപേക്ഷ). It covers appointment scheduling, document requirements, physical visit to Passport Seva Kendra (PSK / POPSK), and police verification steps.
+ശ്രദ്ധിക്കുക: ഇത് ഒരു സാങ്കൽപ്പിക മാതൃകാ ഗൈഡ് ആണ്. ഫീസും നിബന്ധനകളും ഔദ്യോഗിക വെബ്സൈറ്റിൽ പരിശോധിക്കുക.
+
+## 2. Key Categories of Passport Applications
+- Fresh Passport: For individuals applying for the first time.
+- Re-issue of Passport: For passport renewal (exhaustion of pages, validity expiry, change of address/name, lost or damaged book).
+- Normal Scheme vs. Tatkaal Scheme (urgent processing sample mechanism).
+
+## 3. Required Document Checklist / ആവശ്യമായ രേഖകൾ
+For an adult fresh passport application, an applicant should assemble:
+1. Proof of Date of Birth (DOB) (ജനനതീയതി തെളിയിക്കുന്ന രേഖ):
+   - Birth Certificate issued by Municipal Authority or Registrar of Births & Deaths.
+   - School Leaving Certificate / Matriculation Certificate stating DOB.
+   - Aadhaar Card / e-Aadhaar.
+   - PAN Card.
+2. Proof of Present Address (മേൽവിലാസം തെളിയിക്കുന്ന രേഖ):
+   - Aadhaar Card / e-Aadhaar.
+   - Active Bank Account Passbook (with photo, signed and stamped by bank branch).
+   - Water, Electricity, or Telephone bill in applicant's name.
+   - Voter Photo ID Card (EPIC).
+   - Valid Rent Agreement with proof of landlord ownership.
+3. Proof of Non-ECR (Emigration Check Not Required) Status:
+   - Matriculation (10th standard) or higher degree passing certificate.
+   - Recognized professional credentials or tax documents.
+
+## 4. Step-by-Step Application Procedure / അപേക്ഷാ നടപടിക്രമങ്ങൾ
+1. Portal Registration: Register on the Passport Seva sample portal and create user credentials.
+2. Form Submission: Complete the application form online with demographic, family, and address information.
+3. Fee Payment & Appointment: Pay the nominal processing fee online and book an appointment slot at the nearest PSK / Post Office Passport Seva Kendra (POPSK).
+4. In-person Biometrics & Document Verification:
+   - Visit the PSK on the scheduled appointment date and time.
+   - Carry original documents along with two sets of self-attested photocopies.
+   - Counters A, B, and C: Capture digital photo, biometric fingerprints, document scanning, and granting officer review.
+   - Receive the exit acknowledgment receipt.
+5. Police Verification:
+   - Local police station station receives applicant file for address and criminal record verification.
+   - Police officer visits premises or requests applicant to present originals at station.
+6. Dispatch: Once police clearance is logged, passport booklet is printed and dispatched via Speed Post.
+
+## 5. FAQs / പതിവായി ചോദിക്കുന്ന ചോദ്യങ്ങൾ
+Q1: പാസ്പോർട്ട് അപേക്ഷയ്ക്ക് പോലീസ് വെരിഫിക്കേഷൻ നിർബന്ധമാണോ? (Is police verification mandatory?)
+A1: Yes, in standard fresh passport applications, police verification is an essential security requirement to confirm residential credentials and character record.
+
+Q2: What happens if an applicant is late for the PSK appointment?
+A2: Slots are strictly timed. If an appointment is missed, the applicant must reschedule through the portal subject to available future date quotas.

@@ -1,0 +1,41 @@
+# KERALA INCOME CERTIFICATE APPLICATION GUIDE (SAMPLE)
+[FICTIONAL SAMPLE — NOT OFFICIAL GOVERNMENT GUIDANCE]
+[ഡമ്മി മാതൃക — ഔദ്യോഗിക സർക്കാർ മാർഗ്ഗനിർദ്ദേശമല്ല]
+
+## 1. Overview / അവലോകനം
+The Income Certificate (വരുമാന സർട്ടിഫിക്കറ്റ് - Varumana Certificate) is an illustrative document issued by the state revenue department certifying the total family income of an applicant from all declared sources. In this sample scenario, it is used for demonstrating eligibility for scholarships, fee concessions, or welfare support.
+ശ്രദ്ധിക്കുക: ഇത് ഒരു സാങ്കൽപ്പിക മാതൃകാ രേഖയാണ്. ഔദ്യോഗിക ആവശ്യങ്ങൾക്കായി സർക്കാർ പോർട്ടൽ സന്ദർശിക്കുക.
+
+## 2. Eligibility Criteria (Illustrative Model)
+- The applicant or their parent/guardian must be a resident of the respective local village/taluk.
+- The applicant must declare all household income sources including salary, agriculture, business, and rental revenues.
+- (Note: No specific statutory income ceiling is defined in this fictional sample; actual limits vary by statutory scheme).
+
+## 3. Required Document Checklist / ആവശ്യമായ രേഖകൾ
+To apply for a sample Income Certificate, the applicant should prepare:
+1. Proof of Identity: Aadhaar Card, Voter ID, or Ration Card (തിരിച്ചറിയൽ കാർഡ്).
+2. Proof of Address: Recent utility bill, land tax receipt, or Ration Card (മേൽവിലാസം തെളിയിക്കുന്ന രേഖ).
+3. Proof of Income:
+   - For salaried persons: Recent salary certificate from employer or Form 16.
+   - For daily wage / self-employed: Self-declaration of monthly income with local verification.
+   - For pensioners: Pension payment order or passbook copy.
+4. Land ownership documents: Basic tax receipt (ഭൂനികുതി രസീത്) if agricultural income exists.
+5. Passport size photograph of the applicant.
+
+## 4. Application Procedure / അപേക്ഷാ നടപടിക്രമങ്ങൾ
+1. Portal Registration: Create a citizen account on the sample state portal (e.g., e-District Kerala dummy portal).
+2. Service Selection: Navigate to "Revenue Services" and select "Income Certificate / വരുമാന സർട്ടിഫിക്കറ്റ്".
+3. Form Filling: Enter applicant details, family member particulars, occupation, and declared annual income from each source.
+4. Document Upload: Scan and upload self-attested copies of identity proof, salary slip or declaration, and land tax receipt in PDF format.
+5. Verification Workflow: The application is forwarded to the Village Officer (VO) for field verification. The Village Officer submits a report to the Tahsildar / Revenue Authority.
+6. Certificate Issuance: Once approved, a digitally signed certificate with a unique barcode and verification number is generated for download.
+
+## 5. Frequently Asked Questions (FAQs) / പതിവായി ചോദിക്കുന്ന ചോദ്യങ്ങൾ
+Q1: വരുമാന സർട്ടിഫിക്കറ്റിന്റെ വാലിഡിറ്റി എത്രയാണ്? (What is the validity period?)
+A1: In this fictional sample guide, the certificate is generally considered valid for six months from the date of issuance for educational and scholarship purposes unless superseded by a revised declaration.
+
+Q2: How do I track the application status?
+A2: Applicants can check the status using their application application number on the portal tracking menu or via SMS status notifications.
+
+Q3: അപേക്ഷ നിരസിക്കപ്പെട്ടാൽ എന്തുചെയ്യണം? (What if the application is rejected?)
+A3: If an application is rejected or marked with remarks, the applicant can view the rejection reason in the portal inbox, rectify missing documents, or file an appeal to the Revenue Divisional Officer (RDO).

@@ -1,0 +1,158 @@
+{
+  "kb_files_count": 11,
+  "unrelated_files": [
+    "Task_6_Student_Command_Center_Submission_Revised.pdf"
+  ],
+  "file_types": {
+    ".txt": 7,
+    ".pdf": 3,
+    ".docx": 1
+  },
+  "all_citations_valid": false,
+  "grounded_passed": 7,
+  "refusals_passed": 3,
+  "details": [
+    {
+      "id": "Q1",
+      "type": "grounded",
+      "lang": "en",
+      "citations_found": [
+        2,
+        2,
+        2
+      ],
+      "citations_valid": true,
+      "status": "PASS (Grounded & Mapped)",
+      "duration": 1.86
+    },
+    {
+      "id": "Q2",
+      "type": "grounded",
+      "lang": "en",
+      "citations_found": [
+        4,
+        4,
+        4
+      ],
+      "citations_valid": true,
+      "status": "PASS (Grounded & Mapped)",
+      "duration": 1.86
+    },
+    {
+      "id": "Q3",
+      "type": "grounded",
+      "lang": "en",
+      "citations_found": [
+        1,
+        2,
+        1,
+        2,
+        1,
+        2,
+        1,
+        2
+      ],
+      "citations_valid": true,
+      "status": "PASS (Grounded & Mapped)",
+      "duration": 1.86
+    },
+    {
+      "id": "Q4",
+      "type": "grounded",
+      "lang": "en",
+      "citations_found": [
+        4,
+        1,
+        2,
+        2,
+        5
+      ],
+      "citations_valid": true,
+      "status": "PASS (Grounded & Mapped)",
+      "duration": 1.71
+    },
+    {
+      "id": "Q5",
+      "type": "grounded",
+      "lang": "en",
+      "citations_found": [
+        1,
+        2,
+        1,
+        1,
+        1
+      ],
+      "citations_valid": true,
+      "status": "PASS (Grounded & Mapped)",
+      "duration": 1.73
+    },
+    {
+      "id": "Q6",
+      "type": "grounded",
+      "lang": "ml",
+      "citations_found": [
+        1,
+        4,
+        1,
+        4,
+        4,
+        4,
+        4,
+        4
+      ],
+      "citations_valid": true,
+      "status": "PASS (Grounded & Mapped)",
+      "duration": 2.15
+    },
+    {
+      "id": "Q7",
+      "type": "grounded",
+      "lang": "ml",
+      "citations_found": [
+        5,
+        2,
+        5,
+        5
+      ],
+      "citations_valid": true,
+      "status": "PASS (Grounded & Mapped)",
+      "duration": 1.89
+    },
+    {
+      "id": "Q8",
+      "type": "grounded",
+      "lang": "ml",
+      "citations_found": [],
+      "citations_valid": false,
+      "status": "FAIL (Facts matched: [], Citations OK: False)",
+      "duration": 1.22
+    },
+    {
+      "id": "Q9",
+      "type": "unsupported",
+      "lang": "en",
+      "citations_found": [],
+      "citations_valid": true,
+      "status": "PASS (Refused without phantom citations)",
+      "duration": 1.1
+    },
+    {
+      "id": "Q10",
+      "type": "unsupported",
+      "lang": "ml",
+      "citations_found": [],
+      "citations_valid": true,
+      "status": "PASS (Refused without phantom citations)",
+      "duration": 1.23
+    },
+    {
+      "id": "Q11",
+      "type": "unsupported",
+      "lang": "en",
+      "citations_found": [],
+      "citations_valid": true,
+      "status": "PASS (Refused without phantom citations)",
+      "duration": 1.23
+    }
+  ]
+}

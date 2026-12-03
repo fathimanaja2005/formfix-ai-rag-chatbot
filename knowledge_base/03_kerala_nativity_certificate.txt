@@ -1,0 +1,38 @@
+# KERALA NATIVITY CERTIFICATE APPLICATION GUIDE (SAMPLE)
+[FICTIONAL SAMPLE — NOT OFFICIAL GOVERNMENT GUIDANCE]
+[ഡമ്മി മാതൃക — ഔദ്യോഗിക സർക്കാർ മാർഗ്ഗനിർദ്ദേശമല്ല]
+
+## 1. Overview / അവലോകനം
+The Nativity Certificate (നേറ്റിവിറ്റി സർട്ടിഫിക്കറ്റ് - Nativity Certificate) is issued to certify that a person is a native/domicile of the state by birth or prolonged continuous residence. In this sample scenario, it is widely utilized for professional entrance exams (like KEAM), higher education admissions, and domicile-based public service preferences.
+ശ്രദ്ധിക്കുക: ഇത് ഒരു സാങ്കൽപ്പിക മാതൃകാ വിവര രേഖയാണ്.
+
+## 2. Who is Eligible? (Illustrative Model)
+- Candidates born in the state, or
+- Candidates whose parents were born in the state, or
+- Candidates who have completed a defined duration of schooling within the state boundaries.
+
+## 3. Required Document Checklist / ആവശ്യമായ രേഖകൾ
+Applicants must assemble the following verification items:
+1. Birth Certificate of the applicant showing birthplace in Kerala (ജനന സർട്ടിഫിക്കറ്റ്).
+2. Applicant's SSLC or Secondary School Certificate displaying place of birth.
+3. Parental Nativity Proof:
+   - Birth certificate or SSLC record of either parent demonstrating birth in Kerala, or
+   - Certified extract of land possession / domicile registry of ancestors.
+4. Residence Evidence:
+   - Ration Card, Aadhaar Card, or Electoral Identity Card.
+   - Certificate from head of educational institution verifying study period within the state.
+5. Recent passport-sized photograph.
+
+## 4. Application Flow / അപേക്ഷാ രീതി
+1. Online Submission: Login to the revenue e-services portal, select "Nativity Certificate / നേറ്റിവിറ്റി സർട്ടിഫിക്കറ്റ്".
+2. Complete Profile: Provide details of birth location, duration of domicile, and school education details.
+3. Attach Attachments: Upload digital copies of Birth Certificate / SSLC book and parent records.
+4. Village Office Scrutiny: Field inquiry conducted by the Village Officer to ensure genuine domicile.
+5. Final Approval: Tahsildar sanctions the digitally validated certificate, downloadable from user dashboard.
+
+## 5. FAQs / പതിവായി ചോദിക്കുന്ന ചോദ്യങ്ങൾ
+Q1: നേറ്റിവിറ്റി സർട്ടിഫിക്കറ്റ് ലഭിക്കാൻ ജനന സർട്ടിഫിക്കറ്റ് നിർബന്ധമാണോ? ജനന സർട്ടിഫിക്കറ്റ് ഇല്ലാതെ ലഭിക്കുമോ? (Is birth certificate mandatory for nativity certificate?)
+A1: അല്ല, ജനന സർട്ടിഫിക്കറ്റ് നിർബന്ധമല്ല. ജനന സർട്ടിഫിക്കറ്റ് ലഭ്യമല്ലെങ്കിൽ, അപേക്ഷകന്റെ ജനനസ്ഥലം രേഖപ്പെടുത്തിയ എസ്.എസ്.എൽ.സി (SSLC) സർട്ടിഫിക്കറ്റും മാതാപിതാക്കളുടെ രേഖകളും വില്ലേജ് ഓഫീസറുടെ അന്വേഷണ റിപ്പോർട്ടും പരിഗണിച്ച് നേറ്റിവിറ്റി സർട്ടിഫിക്കറ്റ് അനുവദിക്കുന്നതാണ്. (In this sample procedure, if an official birth certificate is unavailable, an applicant's SSLC certificate showing birthplace combined with parental nativity records and local revenue inquiry is accepted).
+
+Q2: What is the difference between Residence Certificate and Nativity Certificate?
+A2: A Residence Certificate certifies current dwelling at a specific local address for temporary periods, whereas a Nativity Certificate certifies fundamental domicile/origin roots in the state.
