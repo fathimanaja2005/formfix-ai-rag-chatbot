@@ -1078,7 +1078,7 @@ def render_source_evidence(sources: list, is_malayalam: bool = False):
                 str(s.get("page_or_section", s.get("location", f"Section {s.get('chunk_index', 0) + 1}")))
             )
             raw_excerpt = str(s.get("excerpt", s.get("snippet", ""))).strip()
-            excerpt = html.escape(raw_excerpt)
+            excerpt = html.escape(raw_excerpt).replace("\n", "<br>")
             score = s.get("score")
             score_pill = ""
             if score is not None and score > 0:

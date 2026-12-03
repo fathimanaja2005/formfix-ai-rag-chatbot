@@ -221,7 +221,9 @@ def extract_readable_html(raw_html: str, source_url: str = "") -> Tuple[str, str
     block_tags = {"h1", "h2", "h3", "h4", "p", "li", "tr", "dt", "dd", "div", "section"}
 
     def _walk(node):
-        tag = node.tag.lower() if isinstance(node.tag, str) else ""
+        if not isinstance(node.tag, str):
+            return
+        tag = node.tag.lower()
         if tag in ("h1", "h2", "h3", "h4"):
             heading = " ".join(" ".join(node.xpath(".//text()")).split())
             if heading:
@@ -419,6 +421,56 @@ def save_bundled_source(entry: Dict[str, Any], content: str, doc_title: str, pag
     return str(out_path)
 
 
+def _clean_official_text_for_indexing(text: str) -> str:
+    """
+    Removes residual HTML/comment template leakage (e.g. raw tags, demo placeholders)
+    and trailing portal footer chrome, and promotes structured FAQ items onto clean
+    markdown headings so Q&A items are not buried inside unrelated sections.
+    """
+    if not text:
+        return ""
+
+    # Strip commented-out or literal HTML blocks containing Bootstrap demo filler
+    cleaned = re.sub(
+        r'<div\b[^>]*class="container-fluid"[^>]*>.*?TERMS AND CONDITIONS',
+        "TERMS AND CONDITIONS",
+        text,
+        flags=re.DOTALL | re.IGNORECASE,
+    )
+    # Remove standalone residual HTML tags such as <img ...> or <a ...>
+    cleaned = re.sub(r"<(?:img|a|div|span|ul|li|h\d)\b[^>]*>", "", cleaned, flags=re.IGNORECASE)
+    cleaned = re.sub(r"</(?:a|div|span|ul|li|h\d)>", "", cleaned, flags=re.IGNORECASE)
+
+    # Trim trailing generic portal footer boilerplate
+    footer_markers = [
+        "\nGovernment Websites\n",
+        "\nWebSite Policies\n",
+        "\nTERMS AND CONDITIONS\n",
+    ]
+    for marker in footer_markers:
+        idx = cleaned.find(marker)
+        if idx > 120:
+            cleaned = cleaned[:idx]
+
+    # Clean repeated spaced-out banner title while keeping semantic keywords
+    cleaned = cleaned.replace("e D i s t r i c t Kerala", "Kerala e-District (eDistrict)")
+
+    # Promote FAQ items ("Question one\n- ..." / "Question 15\n- ...") to clean headings
+    cleaned = re.sub(
+        r"(?:(?<=^)|(?<=\n)|(?<= ))(Question\s+(?:one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|\d+))\s*(?:\n\s*-\s*|\s*-\s*)",
+        r"\n\n## \1: ",
+        cleaned,
+    )
+    # Also split inline FAQ Question boundaries inside a line (e.g. "...not allowed Question nine - ...")
+    cleaned = re.sub(
+        r"(?<!\n)\s+(## Question\s+(?:one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|\d+): )",
+        r"\n\n\1",
+        cleaned,
+    )
+    cleaned = re.sub(r"\n{3,}", "\n\n", cleaned).strip()
+    return cleaned
+
+
 def _chunk_official_source_payload(payload: Dict[str, Any], chunk_size: int = 750, chunk_overlap: int = 120) -> List[Document]:
     """Splits a verified official source payload into deduplicated, richly annotated LangChain Documents."""
     meta_base = dict(payload["metadata"])
@@ -430,11 +482,11 @@ def _chunk_official_source_payload(payload: Dict[str, Any], chunk_size: int = 75
             m = dict(meta_base)
             m["page"] = p["page"]
             m["file_type"] = ".pdf"
-            raw_docs.append(Document(page_content=p["text"], metadata=m))
+            raw_docs.append(Document(page_content=_clean_official_text_for_indexing(p["text"]), metadata=m))
     else:
         m = dict(meta_base)
         m["file_type"] = ".html"
-        raw_docs.append(Document(page_content=payload["content"], metadata=m))
+        raw_docs.append(Document(page_content=_clean_official_text_for_indexing(payload["content"]), metadata=m))
 
     splitter = RecursiveCharacterTextSplitter(
         chunk_size=chunk_size,
@@ -461,7 +513,14 @@ def _chunk_official_source_payload(payload: Dict[str, Any], chunk_size: int = 75
         sec = extract_section_title(text)
         if sec:
             current_section = sec
-        c.metadata["section_title"] = current_section or meta_base.get("service_name")
+        sec_clean = (current_section or meta_base.get("service_name") or "Reference Section").strip()
+        if len(sec_clean) > 110:
+            q_end = sec_clean.find("?")
+            if 10 < q_end <= 110:
+                sec_clean = sec_clean[: q_end + 1]
+            else:
+                sec_clean = sec_clean[:107].rstrip() + "..."
+        c.metadata["section_title"] = sec_clean
         c.metadata["chunk_index"] = len(unique_chunks)
         c.metadata["chunk_hash"] = chash
         unique_chunks.append(c)
@@ -514,7 +573,7 @@ def compute_bundled_sources_fingerprint(
     model_name = get_embedding_model_name(embedding_model)
     canonical = json.dumps(
         {
-            "schema_version": 2,
+            "schema_version": 3,
             "collection_name": collection_name,
             "embedding_model": model_name,
             "files": files_meta,
@@ -574,7 +633,7 @@ def _write_official_manifest_snapshot(
     _write_manifest_atomic(
         _manifest_path(persist_dir, collection_name),
         {
-            "schema_version": 2,
+            "schema_version": 3,
             "collection_name": collection_name,
             "collection_id": str(collection_id),
             "embedding_model": get_embedding_model_name(embedding_model),
