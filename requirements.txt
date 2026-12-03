@@ -12,3 +12,11 @@ pypdf>=4.2.0
 python-docx>=1.1.2
 pytest>=8.0.0
 reportlab>=4.1.0
+
+# Pinned official wheels compatible with Windows Smart App Control (Verified & Reputable Policy)
+grpcio==1.68.1
+grpcio-status==1.68.1
+uuid-utils==0.14.1
+torch==2.6.0
+transformers==5.23.0
+lxml==6.1.3
