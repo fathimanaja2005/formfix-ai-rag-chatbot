@@ -617,7 +617,16 @@ st.markdown(CUSTOM_CSS, unsafe_allow_html=True)
 
 # Lazy import backend components to preserve full pipeline functionality
 try:
-    from rag import FormFixRAG, is_malayalam_text, get_gemini_api_key, get_config_value, detect_sensitive_input
+    import importlib
+    import rag as _rag_module
+    if not hasattr(_rag_module, "get_config_value"):
+        _rag_module = importlib.reload(_rag_module)
+    from rag import FormFixRAG, is_malayalam_text, get_gemini_api_key, detect_sensitive_input
+    get_config_value = getattr(
+        _rag_module,
+        "get_config_value",
+        lambda key, default=None: os.getenv(key) or default,
+    )
     from ingest import DEFAULT_PERSIST_DIR
     from official_ingest import (
         bootstrap_official_index_if_needed,
