@@ -627,7 +627,7 @@ try:
         "get_config_value",
         lambda key, default=None: os.getenv(key) or default,
     )
-    from ingest import DEFAULT_PERSIST_DIR, get_embedding_model
+    from ingest import DEFAULT_PERSIST_DIR, get_embedding_model, reset_chroma_client_cache, resolve_persist_dir
     from official_ingest import (
         bootstrap_official_index_if_needed,
         load_source_registry,
@@ -655,14 +655,24 @@ def ensure_official_kb_bootstrapped(_embedding_model):
     Prevents duplicate/concurrent rebuild races across sessions or health-check probes.
     """
     bootstrap_official_index_if_needed(
-        persist_dir=DEFAULT_PERSIST_DIR,
+        persist_dir=resolve_persist_dir(),
         embedding_model=_embedding_model,
     )
     return True
 
 
 _shared_embedding_model = get_shared_embedding_model()
-ensure_official_kb_bootstrapped(_shared_embedding_model)
+try:
+    ensure_official_kb_bootstrapped(_shared_embedding_model)
+except Exception as boot_err:
+    logging.warning(f"Initial KB bootstrap encountered transient error ({boot_err}); retrying once cleanly...")
+    ensure_official_kb_bootstrapped.clear()
+    reset_chroma_client_cache()
+    try:
+        ensure_official_kb_bootstrapped(_shared_embedding_model)
+    except Exception as retry_err:
+        logging.error(f"Official KB bootstrap recovery failed: {retry_err}", exc_info=True)
+        st.warning("Official knowledge base initialization is temporarily recovering; retrieval will retry automatically.")
 
 # Session State Initialization
 if "messages" not in st.session_state:
@@ -676,7 +686,7 @@ if "language_code" not in st.session_state:
 
 if "rag_engine" not in st.session_state:
     st.session_state.rag_engine = FormFixRAG(
-        persist_dir=DEFAULT_PERSIST_DIR,
+        persist_dir=resolve_persist_dir(),
         knowledge_mode="official",
         embedding_model=_shared_embedding_model,
     )
@@ -685,7 +695,7 @@ elif not st.session_state.rag_engine.is_collection_ready():
     ensure_official_kb_bootstrapped(_shared_embedding_model)
     st.session_state.rag_engine.invalidate_vector_store()
     st.session_state.rag_engine = FormFixRAG(
-        persist_dir=DEFAULT_PERSIST_DIR,
+        persist_dir=resolve_persist_dir(),
         knowledge_mode="official",
         embedding_model=_shared_embedding_model,
     )

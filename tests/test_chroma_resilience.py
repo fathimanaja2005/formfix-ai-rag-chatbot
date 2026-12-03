@@ -9,6 +9,8 @@ Verifies:
 """
 
 import json
+import os
+import subprocess
 import sys
 import threading
 from pathlib import Path
@@ -201,3 +203,69 @@ class TestChromaResilienceAndCloudRecovery:
             f"Expected exactly 1 concurrent bootstrap rebuild, got {bootstrap_flags}"
         )
         assert all(cnt > 0 for cnt in retrieval_counts), f"Expected all workers to retrieve chunks, got {retrieval_counts}"
+
+    def test_multiprocess_concurrent_bootstrap(self, tmp_path):
+        persist_dir = str(tmp_path / "multiproc_chroma")
+        project_root = str(Path(__file__).resolve().parent.parent)
+        worker_code = (
+            "import json, sys\n"
+            "from official_ingest import bootstrap_official_index_if_needed, OFFICIAL_COLLECTION_NAME\n"
+            "from rag import FormFixRAG\n"
+            "pdir = sys.argv[1]\n"
+            "ran = bootstrap_official_index_if_needed(persist_dir=pdir, collection_name=OFFICIAL_COLLECTION_NAME)\n"
+            "rag = FormFixRAG(persist_dir=pdir, knowledge_mode='official')\n"
+            "docs = rag.retrieve_context('Learner Licence fee Form 3', k=2)\n"
+            "print(json.dumps({'ran': ran, 'docs': len(docs)}))\n"
+        )
+
+        env = os.environ.copy()
+        env["CHROMA_PERSIST_DIR"] = persist_dir
+        procs = [
+            subprocess.Popen(
+                [sys.executable, "-c", worker_code, persist_dir],
+                cwd=project_root,
+                env=env,
+                stdout=subprocess.PIPE,
+                stderr=subprocess.PIPE,
+                text=True,
+            )
+            for _ in range(3)
+        ]
+
+        outputs = []
+        for idx, proc in enumerate(procs):
+            out, err = proc.communicate(timeout=180)
+            assert proc.returncode == 0, f"Subprocess {idx} failed (rc={proc.returncode}): {err}"
+            last_line = [ln.strip() for ln in out.splitlines() if ln.strip().startswith("{")][-1]
+            outputs.append(json.loads(last_line))
+
+        assert sum(1 for item in outputs if item["ran"]) == 1, (
+            f"Expected exactly 1 subprocess to build index, got {outputs}"
+        )
+        assert all(item["docs"] > 0 for item in outputs)
+
+    def test_streamlit_app_startup_and_rerun(self, tmp_path, monkeypatch):
+        import streamlit as st
+        from streamlit.testing.v1 import AppTest
+
+        persist_dir = str((tmp_path / "apptest_chroma").resolve())
+        monkeypatch.setenv("CHROMA_PERSIST_DIR", persist_dir)
+        st.cache_resource.clear()
+
+        project_root = Path(__file__).resolve().parent.parent
+        app_path = str(project_root / "app.py")
+
+        at = AppTest.from_file(app_path, default_timeout=120)
+        at.run()
+        assert not at.exception, f"AppTest raised exception on initial startup: {at.exception}"
+        assert "rag_engine" in at.session_state
+        engine = at.session_state["rag_engine"]
+        assert engine.persist_dir == persist_dir
+        assert engine.is_collection_ready() is True
+
+        docs = engine.retrieve_context("What is the PDF upload size limit on Kerala e-District?", k=3)
+        assert len(docs) > 0
+
+        # Repeated rerun should succeed cleanly with zero errors
+        at.run()
+        assert not at.exception, f"AppTest raised exception on rerun: {at.exception}"

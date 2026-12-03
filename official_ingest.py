@@ -31,6 +31,7 @@ from ingest import (
     resolve_persist_dir,
     chroma_collection_lock,
     get_persistent_chroma_client,
+    reset_chroma_client_cache,
     get_embedding_model,
     get_embedding_model_name,
     extract_section_title,
@@ -969,7 +970,6 @@ def rebuild_official_index_from_bundled_sources(
         except Exception as err:
             err_msg = str(err).lower()
             is_dim_error = "dimension" in err_msg
-            is_not_found = isinstance(err, NotFoundError) or "does not exist" in err_msg
             logger.warning(
                 f"Official index upsert encountered '{err}'; attempting safe recovery under lock..."
             )
@@ -978,8 +978,8 @@ def rebuild_official_index_from_bundled_sources(
                     client.delete_collection(name=collection_name)
                 except Exception:
                     pass
-            elif is_not_found:
-                pass
+            reset_chroma_client_cache()
+            client = get_persistent_chroma_client(canonical_dir)
             col = client.get_or_create_collection(
                 name=collection_name,
                 metadata={"hnsw:space": "cosine"},

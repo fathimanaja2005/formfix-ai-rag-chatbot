@@ -9,6 +9,7 @@ import glob
 import time
 import logging
 import hashlib
+import tempfile
 import threading
 from contextlib import contextmanager
 from typing import List, Optional, Dict
@@ -34,11 +35,21 @@ PROJECT_ROOT = Path(__file__).resolve().parent
 
 
 def resolve_persist_dir(persist_dir: Optional[str] = None) -> str:
-    """Returns a canonical absolute path for ChromaDB persistence."""
+    """
+    Returns a canonical absolute path for ChromaDB persistence.
+    Falls back to system temp directory if the default repo directory is not writable.
+    """
     raw = persist_dir if persist_dir else os.getenv("CHROMA_PERSIST_DIR")
     if raw:
         return str(Path(raw).expanduser().resolve())
-    return str((PROJECT_ROOT / "chroma_db").resolve())
+    default_path = (PROJECT_ROOT / "chroma_db").resolve()
+    try:
+        default_path.mkdir(parents=True, exist_ok=True)
+        return str(default_path)
+    except OSError:
+        temp_fallback = (Path(tempfile.gettempdir()) / "formfix_chroma_db").resolve()
+        temp_fallback.mkdir(parents=True, exist_ok=True)
+        return str(temp_fallback)
 
 
 def resolve_kb_dir(kb_dir: Optional[str] = None) -> str:
@@ -135,6 +146,16 @@ def chroma_collection_lock(
             except OSError:
                 pass
         tlock.release()
+
+
+def reset_chroma_client_cache() -> None:
+    """Clears Chroma's internal SharedSystemClient cache cleanly during stale-handle recovery."""
+    try:
+        from chromadb.api.client import SharedSystemClient
+
+        SharedSystemClient.clear_system_cache()
+    except Exception:
+        pass
 
 
 def get_persistent_chroma_client(persist_dir: Optional[str] = None):

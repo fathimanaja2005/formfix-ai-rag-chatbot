@@ -20,6 +20,7 @@ from ingest import (
     get_embedding_model,
     get_existing_vector_store,
     get_or_create_vector_store,
+    reset_chroma_client_cache,
     resolve_persist_dir,
     DEFAULT_PERSIST_DIR,
     DEFAULT_KB_DIR,
@@ -533,6 +534,7 @@ class FormFixRAG:
                         "clearing cached handle and recovering collection..."
                     )
                     self.invalidate_vector_store()
+                    reset_chroma_client_cache()
                     if self.knowledge_mode == "official" and bootstrap_official_index_if_needed:
                         bootstrap_official_index_if_needed(
                             persist_dir=self.persist_dir,
